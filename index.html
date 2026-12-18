@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#174d38">
+  <meta name="description" content="Tu lista de la compra, sencilla y compartida.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <title>Tu Compra</title>
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><div class="logo">🛒</div><div><h1>Tu Compra</h1><p>La compra de nuestro hogar</p></div></div>
+    <span class="offline" id="network">● Preparada</span>
+  </header>
+  <main>
+    <section class="summary">
+      <div class="summary-line"><div><small>PROGRESO DE LA COMPRA</small><h2 id="progressText">0 de 0 productos</h2></div><strong id="progressPct">0%</strong></div>
+      <div class="bar"><span id="progressBar"></span></div>
+      <div class="stats">
+        <div><small>Pendientes</small><b id="pendingCount">0</b></div>
+        <div><small>Comprados</small><b id="boughtCount">0</b></div>
+        <div><small>Gasto marcado</small><b id="spent">0,00 €</b></div>
+      </div>
+    </section>
+
+    <nav class="tabs" aria-label="Secciones">
+      <button class="tab active" data-tab="list">🛒 Lista</button>
+      <button class="tab" data-tab="budget">💶 Presupuesto</button>
+      <button class="tab" data-tab="favorites">❤️ Habituales</button>
+      <button class="tab" data-tab="share">👥 Pareja</button>
+    </nav>
+
+    <section id="listPanel" class="panel">
+      <div class="section-title"><h2>Mi lista</h2><button class="primary small" id="addOpen">＋ Añadir</button></div>
+      <div class="filters">
+        <button class="filter active" data-filter="all">Todos</button>
+        <button class="filter" data-filter="pending">Pendientes</button>
+        <button class="filter" data-filter="bought">Comprados</button>
+      </div>
+      <div id="items" class="items"></div>
+      <p class="hint" id="empty">Todavía no hay productos. Añade el primero.</p>
+    </section>
+
+    <section id="budgetPanel" class="panel hidden">
+      <h2>Presupuesto</h2>
+      <label for="budgetInput">Presupuesto máximo (€)</label>
+      <input id="budgetInput" type="number" min="0" step="0.01" value="100">
+      <div class="budget-card"><small>Gasto de productos marcados</small><strong id="budgetSpent">0,00 €</strong><small>Disponible</small><strong id="remaining">100,00 €</strong></div>
+      <p class="hint">El gasto se calcula con los precios estimados de los productos marcados como comprados.</p>
+    </section>
+
+    <section id="favoritesPanel" class="panel hidden">
+      <h2>Productos habituales</h2>
+      <p class="hint">Guarda artículos que compras a menudo y añádelos a la lista con un toque.</p>
+      <div id="favoriteList" class="items"></div>
+      <div class="quick-add">
+        <input id="favoriteInput" placeholder="Ej. Café, arroz, detergente">
+        <button class="primary" id="favoriteSave">Guardar habitual</button>
+      </div>
+    </section>
+
+    <section id="sharePanel" class="panel hidden">
+      <h2>Compartir con tu pareja</h2>
+      <div class="notice"><b>Próximo paso</b><p>Esta primera versión guarda la lista en este teléfono y funciona sin conexión después de cargarla una vez. La vinculación real entre los dos móviles mediante código privado necesita configurar un servicio de sincronización seguro.</p></div>
+      <p class="hint">No introduzcas aquí contraseñas ni datos privados. Cuando configuremos la sincronización, cada invitación tendrá un código aleatorio, caducidad y permisos para los dos miembros.</p>
+      <button class="secondary" id="exportBtn">Exportar copia de mi lista</button>
+      <label class="secondary upload">Importar copia<input type="file" id="importFile" accept="application/json"></label>
+    </section>
+  </main>
+
+  <dialog id="productDialog">
+    <form method="dialog" id="productForm">
+      <div class="dialog-head"><h2 id="dialogTitle">Añadir producto</h2><button class="icon-btn" value="cancel" aria-label="Cerrar">✕</button></div>
+      <input type="hidden" id="editId">
+      <label for="productName">Producto</label><input id="productName" required maxlength="70" placeholder="Ej. Leche">
+      <label for="productQty">Cantidad</label><input id="productQty" maxlength="40" value="1 unidad">
+      <label for="productCategory">Categoría</label>
+      <select id="productCategory">
+        <option>Fruta y verdura</option><option>Lácteos</option><option>Carnicería</option><option>Pescadería</option><option>Panadería</option><option>Despensa</option><option>Limpieza</option><option>Higiene</option><option>Otros</option>
+      </select>
+      <label for="productPrice">Precio estimado (€)</label><input id="productPrice" type="number" min="0" step="0.01" placeholder="0,00">
+      <button class="primary full" id="saveProduct" value="default">Guardar producto</button>
+    </form>
+  </dialog>
+  <footer>Tu Compra · Versión inicial sin coste</footer>
+  <script src="app.js"></script>
+</body>
+</html>
