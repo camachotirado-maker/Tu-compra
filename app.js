@@ -344,7 +344,7 @@ document.head.appendChild(elegantStyle);
     }
   `;
 })();
-// Reparar fotos y tarjetas de productos
+// Reparar fotos reales de bebidas y congelados
 (() => {
   const fixStyle = document.createElement('style');
   fixStyle.textContent = `
@@ -361,11 +361,6 @@ document.head.appendChild(elegantStyle);
   `;
   document.head.appendChild(fixStyle);
 
-  const photos = {
-    'Bebidas': 'https://images.unsplash.com/photo-1513558161293-cdab765004c5?w=500',
-    'Congelados y preparados': 'https://images.unsplash.com/photo- frozen-food?w=500'
-  };
-
   function repairPhotos() {
     document.querySelectorAll('#catalog .catalog-category').forEach(section => {
       const title = section.querySelector('h3 button span:nth-child(2)');
@@ -373,21 +368,32 @@ document.head.appendChild(elegantStyle);
       if (!title || !art) return;
 
       const category = title.textContent.replace(/\s+\(\d+\)$/, '');
+
       if (category === 'Bebidas') {
-        art.style.backgroundImage = `url("${photos['Bebidas']}")`;
+        art.style.backgroundImage =
+          'url("https://images.unsplash.com/photo-1744240527287-c8a36653d58b?auto=format&fit=crop&w=500")';
+        art.style.backgroundSize = 'cover';
+        art.style.backgroundPosition = 'center';
         art.textContent = '';
       }
+
       if (category === 'Congelados y preparados') {
-        art.style.backgroundImage = 'linear-gradient(135deg,#dcecf5,#a8c9dc)';
-        art.textContent = '❄️';
-        art.style.fontSize = '36px';
+        art.style.backgroundImage =
+          'url("https://ip.index.hr/remote/bucket.index.hr/b/index/4a1567db-b4d0-4f9c-8593-ba71ed0c726e.png?height=480&width=480")';
+        art.style.backgroundSize = 'cover';
+        art.style.backgroundPosition = 'center';
+        art.textContent = '';
       }
     });
   }
 
   repairPhotos();
-  new MutationObserver(repairPhotos).observe(
-    document.getElementById('catalog'),
-    { childList: true }
-  );
+
+  const catalog = document.getElementById('catalog');
+  if (catalog) {
+    new MutationObserver(repairPhotos).observe(catalog, {
+      childList: true,
+      subtree: true
+    });
+  }
 })();
