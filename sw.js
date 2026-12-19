@@ -1,4 +1,4 @@
-const CACHE='tu-compra-v7';
+const CACHE='tu-compra-v8';
 const FILES=['./','./index.html','./styles.css?v=5','./app.js?v=6','./manifest.webmanifest','./icon.svg'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES))));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k))))));
