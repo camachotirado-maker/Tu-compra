@@ -1,0 +1,20 @@
+# Tu Compra — catálogo automático
+
+Esta versión conserva la aplicación recibida y sus 361 productos iniciales. Añade:
+- lectura del catálogo de Mercadona ligado al código postal 11540;
+- lectura del catálogo de Lidl ligado a la región que corresponda a ese código postal;
+- campañas y folletos de Lidl cuando la fuente los publica;
+- actualización semanal mediante GitHub Actions;
+- precios solo cuando la tienda los publica; no inventa precios ausentes.
+
+## Importante
+Los catálogos son los publicados por las tiendas online y leídos mediante `supermercapy`, un proyecto comunitario no oficial. No equivalen a todos los artículos físicos de todas las tiendas. Mercadona depende del almacén asignado al código postal. Lidl puede no publicar precio para todos los productos y parte de los artículos de folletos puede no exponer una ficha con precio.
+
+## Archivos añadidos
+- `.github/workflows/actualizar-catalogo.yml`
+- `scripts/actualizar_catalogo.py`
+- `catalogo/catalogo.json` (se genera al ejecutar la tarea)
+
+## Primera actualización
+En GitHub: pestaña **Actions** → **Actualizar catálogo de supermercados** → **Run workflow**.
+La tarea también se programa semanalmente. La aplicación leerá `catalogo/catalogo.json` cuando exista.
