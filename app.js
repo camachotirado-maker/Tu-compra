@@ -293,3 +293,54 @@ body {
 `;
 
 document.head.appendChild(elegantStyle);
+// Corrección final de colores verde y blanco
+(() => {
+  let style = document.getElementById('colores-verde-blanco');
+
+  if (!style) {
+    style = document.createElement('style');
+    style.id = 'colores-verde-blanco';
+    document.head.appendChild(style);
+  }
+
+  style.textContent = `
+    html, body {
+      background: #e5f0e2 !important;
+      color: #111 !important;
+    }
+
+    header, main, footer {
+      background: #e5f0e2 !important;
+      color: #111 !important;
+    }
+
+    .panel, #catalog .catalog-category {
+      background: #fff !important;
+      color: #111 !important;
+      border: 2px solid #d5e5d0 !important;
+      border-radius: 16px !important;
+    }
+
+    #catalog .catalog-category h3,
+    #catalog .catalog-category h3 button {
+      background: #fff !important;
+      color: #111 !important;
+    }
+
+    #category-product-page {
+      background: #e5f0e2 !important;
+      color: #111 !important;
+    }
+
+    #category-product-page h2 {
+      color: #111 !important;
+    }
+
+    #category-product-page .back-category {
+      background: #fff !important;
+      color: #111 !important;
+      border: 2px solid #d5e5d0 !important;
+      border-radius: 12px !important;
+    }
+  `;
+})();
