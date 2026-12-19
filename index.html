@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#287a45"><link rel="manifest" href="manifest.webmanifest"><title>Tu Compra</title><link rel="stylesheet" href="styles.css"></head>
+<meta name="theme-color" content="#287a45"><link rel="manifest" href="manifest.webmanifest"><title>Tu Compra ampliada</title><link rel="stylesheet" href="styles.css"></head>
 <body><header><h1>Tu Compra</h1><p>Organiza tu lista y compara Lidl y Mercadona</p></header>
 <main>
 <section class="panel"><h2>Añadir producto</h2><div class="form">
@@ -8,7 +8,7 @@
 <input id="qty" type="number" min="1" value="1" aria-label="Cantidad">
 <select id="shop"><option>Ambos</option><option>Lidl</option><option>Mercadona</option></select>
 <button id="add">Añadir</button></div></section>
-<section class="panel"><h2>Productos habituales</h2><p class="hint">Toca un producto para añadirlo a tu lista.</p><div id="catalog" class="catalog"></div></section>
+<section class="panel"><h2>Productos habituales</h2><p class="hint">Toca un producto para añadirlo a tu lista.</p><input id="catalogSearch" placeholder="Buscar entre los productos..." aria-label="Buscar productos"><p id="catalogCount" class="hint"></p><div id="catalog" class="catalog"></div></section>
 <section class="panel"><h2>Mi lista</h2><div id="summary"></div><div id="items"></div></section>
 <section class="panel"><h2>Comparar precios</h2><p class="hint">Introduce los precios que veas en cada tienda. No vienen precargados porque cambian según la fecha y la tienda.</p><div id="prices"></div></section>
 <section class="panel"><h2>Copia de seguridad</h2><button id="export">Exportar copia</button><label class="file">Importar copia<input id="import" type="file" accept="application/json"></label></section>
