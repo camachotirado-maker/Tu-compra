@@ -1,0 +1,8 @@
+TU COMPRA - LIDL Y MERCADONA
+
+1. Este paquete contiene una aplicación web instalable (PWA).
+2. Incluye una selección inicial de 39 productos habituales, no el catálogo completo de las tiendas.
+3. Los precios se dejan vacíos: hay que introducirlos manualmente porque cambian por fecha, tienda y ofertas.
+4. La lista se guarda en el navegador de este móvil. No se sincroniza automáticamente con otro teléfono.
+5. Para publicar la actualización, sustituye los archivos del repositorio de GitHub Pages por los de esta carpeta.
+6. Si ya tenías una versión anterior, esta versión usa una clave de almacenamiento nueva (tuCompra_local_v2).

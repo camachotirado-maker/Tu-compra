@@ -1,59 +1,21 @@
-const $ = id => document.getElementById(id);
-const STORAGE = "tu-compra-v1";
-let state = JSON.parse(localStorage.getItem(STORAGE) || '{"items":[],"favorites":[],"budget":100}');
-let filter = "all";
-const euro = n => Number(n||0).toLocaleString("es-ES",{style:"currency",currency:"EUR"});
-const save = () => { localStorage.setItem(STORAGE, JSON.stringify(state)); render(); };
-const escapeHtml = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const initialCatalog = [{"name": "Leche entera", "category": "Lácteos", "shop": "Lidl", "brand": "Milbona"}, {"name": "Leche semidesnatada", "category": "Lácteos", "shop": "Ambos", "brand": "Milbona / Hacendado"}, {"name": "Huevos", "category": "Frescos", "shop": "Ambos", "brand": ""}, {"name": "Pan de molde", "category": "Panadería", "shop": "Ambos", "brand": ""}, {"name": "Arroz", "category": "Despensa", "shop": "Ambos", "brand": ""}, {"name": "Pasta", "category": "Despensa", "shop": "Ambos", "brand": "Combino / Hacendado"}, {"name": "Macarrones", "category": "Despensa", "shop": "Ambos", "brand": "Combino / Hacendado"}, {"name": "Espaguetis", "category": "Despensa", "shop": "Ambos", "brand": "Combino / Hacendado"}, {"name": "Aceite de oliva", "category": "Despensa", "shop": "Ambos", "brand": ""}, {"name": "Aceite de girasol", "category": "Despensa", "shop": "Ambos", "brand": ""}, {"name": "Azúcar", "category": "Despensa", "shop": "Ambos", "brand": ""}, {"name": "Harina", "category": "Despensa", "shop": "Ambos", "brand": ""}, {"name": "Sal", "category": "Despensa", "shop": "Ambos", "brand": ""}, {"name": "Tomate frito", "category": "Despensa", "shop": "Ambos", "brand": ""}, {"name": "Atún en lata", "category": "Despensa", "shop": "Ambos", "brand": ""}, {"name": "Garbanzos", "category": "Despensa", "shop": "Ambos", "brand": ""}, {"name": "Lentejas", "category": "Despensa", "shop": "Ambos", "brand": ""}, {"name": "Agua", "category": "Bebidas", "shop": "Ambos", "brand": ""}, {"name": "Coca-Cola", "category": "Bebidas", "shop": "Ambos", "brand": "Coca-Cola"}, {"name": "Fanta", "category": "Bebidas", "shop": "Ambos", "brand": "Fanta"}, {"name": "Café", "category": "Bebidas", "shop": "Ambos", "brand": ""}, {"name": "Yogures", "category": "Lácteos", "shop": "Ambos", "brand": ""}, {"name": "Queso", "category": "Lácteos", "shop": "Ambos", "brand": ""}, {"name": "Mantequilla", "category": "Lácteos", "shop": "Ambos", "brand": ""}, {"name": "Pollo", "category": "Carnicería", "shop": "Ambos", "brand": ""}, {"name": "Carne picada", "category": "Carnicería", "shop": "Ambos", "brand": ""}, {"name": "Pescado", "category": "Pescadería", "shop": "Ambos", "brand": ""}, {"name": "Patatas", "category": "Fruta y verdura", "shop": "Ambos", "brand": ""}, {"name": "Tomates", "category": "Fruta y verdura", "shop": "Ambos", "brand": ""}, {"name": "Plátanos", "category": "Fruta y verdura", "shop": "Ambos", "brand": ""}, {"name": "Manzanas", "category": "Fruta y verdura", "shop": "Ambos", "brand": ""}, {"name": "Lejía", "category": "Limpieza", "shop": "Ambos", "brand": ""}, {"name": "Detergente", "category": "Limpieza", "shop": "Ambos", "brand": "Ariel / Skip"}, {"name": "Lavavajillas", "category": "Limpieza", "shop": "Ambos", "brand": "Fairy"}, {"name": "Papel higiénico", "category": "Higiene", "shop": "Ambos", "brand": ""}, {"name": "Pasta de dientes", "category": "Higiene", "shop": "Ambos", "brand": "Colgate"}, {"name": "Champú", "category": "Higiene", "shop": "Ambos", "brand": ""}, {"name": "Galletas", "category": "Desayuno y dulce", "shop": "Ambos", "brand": ""}, {"name": "Chocolate", "category": "Desayuno y dulce", "shop": "Ambos", "brand": "Milka"}];
+const KEY='tuCompra_local_v2';
+let state=JSON.parse(localStorage.getItem(KEY)||'null')||{items:[],prices:{}};
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem(KEY,JSON.stringify(state));render();}
+function addItem(name,shop='Ambos',qty=1){name=name.trim();if(!name)return;let found=state.items.find(x=>x.name.toLowerCase()===name.toLowerCase()&&x.shop===shop&&!x.done);if(found)found.qty+=Number(qty)||1;else state.items.push({id:Date.now()+Math.random(),name,shop,qty:Number(qty)||1,done:false});save();}
+$('add').onclick=()=>{addItem($('name').value,$('shop').value,$('qty').value);$('name').value='';$('qty').value=1;};
+$('name').addEventListener('keydown',e=>{if(e.key==='Enter')$('add').click();});
 function render(){
-  const bought=state.items.filter(x=>x.done).length, total=state.items.length;
-  const spent=state.items.filter(x=>x.done).reduce((a,x)=>a+Number(x.price||0),0);
-  $("progressText").textContent=`${bought} de ${total} productos`;
-  $("progressPct").textContent=`${total?Math.round(bought/total*100):0}%`;
-  $("progressBar").style.width=`${total?bought/total*100:0}%`;
-  $("pendingCount").textContent=total-bought; $("boughtCount").textContent=bought; $("spent").textContent=euro(spent);
-  $("budgetInput").value=state.budget;
-  $("budgetSpent").textContent=euro(spent); $("remaining").textContent=euro(Number(state.budget)-spent);
-  const list=state.items.filter(x=>filter==="all"||(filter==="pending"&&!x.done)||(filter==="bought"&&x.done));
-  $("items").innerHTML=list.map(x=>`<div class="item ${x.done?'done':''}">
-    <input type="checkbox" aria-label="Marcar ${escapeHtml(x.name)}" data-check="${x.id}" ${x.done?'checked':''}>
-    <div class="item-main"><div class="item-name">${escapeHtml(x.name)}</div><div class="item-meta">${escapeHtml(x.qty)} · ${escapeHtml(x.category)}</div></div>
-    <span class="item-price">${euro(x.price)}</span>
-    <div class="item-actions"><button data-edit="${x.id}" aria-label="Editar">✎</button><button data-delete="${x.id}" aria-label="Eliminar">🗑</button></div>
-  </div>`).join("");
-  $("empty").hidden=list.length>0;
-  $("favoriteList").innerHTML=state.favorites.map((f,i)=>`<div class="item"><div class="item-main"><b>${escapeHtml(f)}</b></div><button class="primary small" data-favadd="${i}">＋ Añadir</button><button data-favdel="${i}" aria-label="Eliminar habitual">✕</button></div>`).join("");
-  document.querySelectorAll(".filter").forEach(b=>b.classList.toggle("active",b.dataset.filter===filter));
+$('catalog').innerHTML='';initialCatalog.forEach(p=>{let b=document.createElement('button');b.textContent=p.name;b.title=p.brand||p.category;b.onclick=()=>addItem(p.name,p.shop);$('catalog').appendChild(b);});
+$('items').innerHTML='';state.items.forEach(it=>{let row=document.createElement('div');row.className='item'+(it.done?' done':'');let check=document.createElement('input');check.type='checkbox';check.checked=it.done;check.onchange=()=>{it.done=check.checked;save();};let nm=document.createElement('span');nm.className='name';nm.textContent=it.name+' × '+it.qty+' · '+it.shop;let edit=document.createElement('button');edit.className='small';edit.textContent='Editar';edit.onclick=()=>{let v=prompt('Nombre del producto',it.name);if(v!==null&&v.trim())it.name=v.trim();let q=prompt('Cantidad',it.qty);if(q!==null&&Number(q)>0)it.qty=Number(q);save();};let del=document.createElement('button');del.className='small';del.textContent='Borrar';del.onclick=()=>{state.items=state.items.filter(x=>x.id!==it.id);save();};row.append(check,nm,edit,del);$('items').appendChild(row);});
+const pending=state.items.filter(x=>!x.done);let sums={Lidl:0,Mercadona:0},known={Lidl:0,Mercadona:0};
+pending.forEach(it=>{['Lidl','Mercadona'].forEach(shop=>{if(it.shop==='Ambos'||it.shop===shop){let p=state.prices[it.name]||{};if(p[shop]!==undefined&&p[shop]!==''&&Number.isFinite(Number(p[shop]))){sums[shop]+=Number(p[shop])*it.qty;known[shop]++;}}});});
+$('summary').innerHTML='<div class="totals">Pendientes: '+pending.length+'<br>Lidl: '+sums.Lidl.toFixed(2)+' € ('+known.Lidl+' precios introducidos)<br>Mercadona: '+sums.Mercadona.toFixed(2)+' € ('+known.Mercadona+' precios introducidos)</div>';
+$('prices').innerHTML='';let names=[...new Set(state.items.map(x=>x.name))];if(!names.length) $('prices').textContent='Añade productos a tu lista para introducir sus precios.';names.forEach(name=>{let p=state.prices[name]||{};let row=document.createElement('div');row.className='price-row';let strong=document.createElement('strong');strong.textContent=name;row.appendChild(strong);['Lidl','Mercadona'].forEach(shop=>{let inp=document.createElement('input');inp.type='number';inp.min='0';inp.step='0.01';inp.placeholder=shop+' €';inp.setAttribute('aria-label',shop+' precio de '+name);inp.value=p[shop]??'';inp.onchange=()=>{state.prices[name]=state.prices[name]||{};state.prices[name][shop]=inp.value;localStorage.setItem(KEY,JSON.stringify(state));render();};row.appendChild(inp);});$('prices').appendChild(row);});
 }
-$("addOpen").onclick=()=>{ $("productForm").reset();$("editId").value="";$("productQty").value="1 unidad";$("dialogTitle").textContent="Añadir producto";$("productDialog").showModal(); };
-$("productForm").onsubmit=e=>{
-  e.preventDefault(); const id=$("editId").value;
-  const item={id:id?Number(id):Date.now(),name:$("productName").value.trim(),qty:$("productQty").value.trim()||"1 unidad",category:$("productCategory").value,price:Number($("productPrice").value)||0,done:false};
-  if(!item.name)return;
-  if(id){const old=state.items.find(x=>x.id===Number(id));item.done=old?.done||false;state.items=state.items.map(x=>x.id===item.id?item:x);}
-  else state.items.unshift(item);
-  $("productDialog").close();save();
-};
-$("items").onclick=e=>{
-  const check=e.target.closest("[data-check]"); if(check){const x=state.items.find(x=>x.id===Number(check.dataset.check));x.done=check.checked;save();return;}
-  const del=e.target.closest("[data-delete]");if(del){state.items=state.items.filter(x=>x.id!==Number(del.dataset.delete));save();return;}
-  const edit=e.target.closest("[data-edit]");if(edit){const x=state.items.find(x=>x.id===Number(edit.dataset.edit));$("editId").value=x.id;$("productName").value=x.name;$("productQty").value=x.qty;$("productCategory").value=x.category;$("productPrice").value=x.price;$("dialogTitle").textContent="Editar producto";$("productDialog").showModal();}
-};
-document.querySelectorAll(".filter").forEach(b=>b.onclick=()=>{filter=b.dataset.filter;render();});
-document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{
-  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t===b));
-  ["list","budget","favorites","share"].forEach(t=>$(`${t}Panel`).classList.toggle("hidden",t!==b.dataset.tab));
-});
-$("budgetInput").onchange=()=>{state.budget=Math.max(0,Number($("budgetInput").value)||0);save();};
-$("favoriteSave").onclick=()=>{const v=$("favoriteInput").value.trim();if(v&&!state.favorites.includes(v)){state.favorites.push(v);$("favoriteInput").value="";save();}};
-$("favoriteList").onclick=e=>{
-  const add=e.target.closest("[data-favadd]");if(add){const name=state.favorites[Number(add.dataset.favadd)];state.items.unshift({id:Date.now(),name,qty:"1 unidad",category:"Otros",price:0,done:false});save();}
-  const del=e.target.closest("[data-favdel]");if(del){state.favorites.splice(Number(del.dataset.favdel),1);save();}
-};
-$("exportBtn").onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="tu-compra-copia.json";a.click();URL.revokeObjectURL(a.href);};
-$("importFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(Array.isArray(data.items)){state=data;save();alert("Copia importada.");}else alert("El archivo no parece una copia válida.");}catch{alert("No se pudo leer el archivo.");}e.target.value="";};
-if("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
-window.addEventListener("online",()=>{$("network").textContent="● Con conexión";});
-window.addEventListener("offline",()=>{$("network").textContent="● Sin conexión";});
-$("network").textContent=navigator.onLine?"● Con conexión":"● Sin conexión";
+$('export').onclick=()=>{let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='copia-tu-compra.json';a.click();URL.revokeObjectURL(a.href);};
+$('import').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let data=JSON.parse(await f.text());if(!Array.isArray(data.items)||!data.prices)throw Error();state=data;save();alert('Copia importada correctamente.');}catch{alert('No se ha podido leer esa copia.');}};
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));
 render();
