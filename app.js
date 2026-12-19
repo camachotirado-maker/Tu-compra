@@ -61,3 +61,60 @@ $('import').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let data
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));
 render();
 $('catalogSearch').addEventListener('input',render);
+// Categorias visuales desplegables
+const categoryArt = {
+  'Fruta y verdura':'🥑',
+  'Carne y charcutería':'🥩',
+  'Pescado y marisco':'🐟',
+  'Lácteos y huevos':'🥛',
+  'Panadería y desayuno':'🥐',
+  'Despensa, arroz y pasta':'🍝',
+  'Bebidas':'🥤',
+  'Congelados y preparados':'🧊',
+  'Dulces y aperitivos':'🍫',
+  'Limpieza del hogar':'🧽',
+  'Higiene y cuidado personal':'🧴',
+  'Mascotas':'🐾'
+};
+
+const artStyle = document.createElement('style');
+artStyle.textContent = `
+.catalog-category { border:1px solid #e3e7e2; border-radius:16px; padding:10px; margin:10px 0; background:#fff; }
+.catalog-category > h3 { margin:0; }
+.catalog-category > h3 > button { width:100%; display:flex; align-items:center; gap:12px; border:0; background:#f4f8f2; border-radius:12px; padding:12px; text-align:left; font-size:16px; font-weight:700; color:inherit; }
+.category-art { width:54px; height:54px; display:grid; place-items:center; border-radius:12px; background:#e6f0df; font-size:32px; flex:none; }
+.catalog-category .catalog { display:none; padding-top:10px; }
+.catalog-category.open .catalog { display:grid; }
+`;
+document.head.appendChild(artStyle);
+
+function decorateCatalogCategories() {
+  document.querySelectorAll('#catalog .catalog-category').forEach(section => {
+    if (section.dataset.ready === 'yes') return;
+    const heading = section.querySelector('h3');
+    const group = section.querySelector('.catalog');
+    if (!heading || !group) return;
+
+    const label = heading.textContent;
+    const category = label.replace(/\s+\(\d+\)$/, '');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.innerHTML = '<span class="category-art">' +
+      (categoryArt[category] || '🛒') +
+      '</span><span>' + label +
+      '</span><span style="margin-left:auto">＋</span>';
+
+    btn.onclick = () => {
+      const opened = section.classList.toggle('open');
+      btn.lastElementChild.textContent = opened ? '−' : '＋';
+    };
+
+    heading.textContent = '';
+    heading.appendChild(btn);
+    section.dataset.ready = 'yes';
+  });
+}
+
+const catalogObserver = new MutationObserver(decorateCatalogCategories);
+catalogObserver.observe(document.getElementById('catalog'), { childList: true });
+decorateCatalogCategories();
