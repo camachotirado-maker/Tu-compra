@@ -344,3 +344,50 @@ document.head.appendChild(elegantStyle);
     }
   `;
 })();
+// Reparar fotos y tarjetas de productos
+(() => {
+  const fixStyle = document.createElement('style');
+  fixStyle.textContent = `
+    #category-product-page .catalog button {
+      background: #fff !important;
+      color: #111 !important;
+      border: 1px solid #d5e5d0 !important;
+      border-radius: 12px !important;
+      padding: 14px 8px !important;
+      min-height: 55px;
+      box-shadow: 0 2px 5px #00000012;
+      font-weight: 600 !important;
+    }
+  `;
+  document.head.appendChild(fixStyle);
+
+  const photos = {
+    'Bebidas': 'https://images.unsplash.com/photo-1513558161293-cdab765004c5?w=500',
+    'Congelados y preparados': 'https://images.unsplash.com/photo- frozen-food?w=500'
+  };
+
+  function repairPhotos() {
+    document.querySelectorAll('#catalog .catalog-category').forEach(section => {
+      const title = section.querySelector('h3 button span:nth-child(2)');
+      const art = section.querySelector('.category-art');
+      if (!title || !art) return;
+
+      const category = title.textContent.replace(/\s+\(\d+\)$/, '');
+      if (category === 'Bebidas') {
+        art.style.backgroundImage = `url("${photos['Bebidas']}")`;
+        art.textContent = '';
+      }
+      if (category === 'Congelados y preparados') {
+        art.style.backgroundImage = 'linear-gradient(135deg,#dcecf5,#a8c9dc)';
+        art.textContent = '❄️';
+        art.style.fontSize = '36px';
+      }
+    });
+  }
+
+  repairPhotos();
+  new MutationObserver(repairPhotos).observe(
+    document.getElementById('catalog'),
+    { childList: true }
+  );
+})();
