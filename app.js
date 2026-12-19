@@ -10,9 +10,47 @@ $('name').addEventListener('keydown',e=>{if(e.key==='Enter')$('add').click();});
 function render(){
 const term=($('catalogSearch')?.value||'').trim().toLocaleLowerCase('es');
 const shown=initialCatalog.filter(p=>(p.name+' '+p.category+' '+p.brand).toLocaleLowerCase('es').includes(term));
-$('catalog').innerHTML='';shown.forEach(p=>{let b=document.createElement('button');b.textContent=p.name;b.title=p.category+(p.brand?' · '+p.brand:'');b.onclick=()=>addItem(p.name,p.shop);$('catalog').appendChild(b);});
-$('catalogCount').textContent=shown.length+' productos disponibles en el catálogo ('+initialCatalog.length+' en total).';
-$('items').innerHTML='';state.items.forEach(it=>{let row=document.createElement('div');row.className='item'+(it.done?' done':'');let check=document.createElement('input');check.type='checkbox';check.checked=it.done;check.onchange=()=>{it.done=check.checked;save();};let nm=document.createElement('span');nm.className='name';nm.textContent=it.name+' × '+it.qty+' · '+it.shop;let edit=document.createElement('button');edit.className='small';edit.textContent='Editar';edit.onclick=()=>{let v=prompt('Nombre del producto',it.name);if(v!==null&&v.trim())it.name=v.trim();let q=prompt('Cantidad',it.qty);if(q!==null&&Number(q)>0)it.qty=Number(q);save();};let del=document.createElement('button');del.className='small';del.textContent='Borrar';del.onclick=()=>{state.items=state.items.filter(x=>x.id!==it.id);save();};row.append(check,nm,edit,del);$('items').appendChild(row);});
+$('catalog').innerHTML='';
+const categoryNames=[...new Set(initialCatalog.map(p=>p.category))];
+categoryNames.forEach(category=>{
+  const products=shown.filter(p=>p.category===category);
+  if(!products.length)return;
+  const section=document.createElement('section');
+  section.className='catalog-category';
+  const heading=document.createElement('h3');
+  heading.textContent=category+' ('+products.length+')';
+  section.appendChild(heading);
+  const group=document.createElement('div');
+  group.className='catalog';
+  products.forEach(p=>{
+    let b=document.createElement('button');
+    b.textContent=p.name;
+    b.title=p.category+(p.brand?' · '+p.brand:'');
+    b.onclick=()=>addItem(p.name,p.shop);
+    group.appendChild(b);
+  });
+  section.appendChild(group);
+  $('catalog').appendChild(section);
+});
+$('catalogCount').textContent=shown.length+' productos mostrados, agrupados por categoría ('+initialCatalog.length+' en total).';
+$('items').innerHTML='';
+const itemCategories=[...new Set(state.items.map(it=>(initialCatalog.find(p=>p.name.toLowerCase()===it.name.toLowerCase())||{}).category||'Otros productos'))];
+itemCategories.forEach(category=>{
+  const section=document.createElement('section');
+  section.className='item-category';
+  const heading=document.createElement('h3');
+  heading.textContent=category;
+  section.appendChild(heading);
+  state.items.filter(it=>((initialCatalog.find(p=>p.name.toLowerCase()===it.name.toLowerCase())||{}).category||'Otros productos')===category).forEach(it=>{
+    let row=document.createElement('div');row.className='item'+(it.done?' done':'');
+    let check=document.createElement('input');check.type='checkbox';check.checked=it.done;check.onchange=()=>{it.done=check.checked;save();};
+    let nm=document.createElement('span');nm.className='name';nm.textContent=it.name+' × '+it.qty+' · '+it.shop;
+    let edit=document.createElement('button');edit.className='small';edit.textContent='Editar';edit.onclick=()=>{let v=prompt('Nombre del producto',it.name);if(v!==null&&v.trim())it.name=v.trim();let q=prompt('Cantidad',it.qty);if(q!==null&&Number(q)>0)it.qty=Number(q);save();};
+    let del=document.createElement('button');del.className='small';del.textContent='Borrar';del.onclick=()=>{state.items=state.items.filter(x=>x.id!==it.id);save();};
+    row.append(check,nm,edit,del);section.appendChild(row);
+  });
+  $('items').appendChild(section);
+});
 const pending=state.items.filter(x=>!x.done);let sums={Lidl:0,Mercadona:0},known={Lidl:0,Mercadona:0};
 pending.forEach(it=>{['Lidl','Mercadona'].forEach(shop=>{if(it.shop==='Ambos'||it.shop===shop){let p=state.prices[it.name]||{};if(p[shop]!==undefined&&p[shop]!==''&&Number.isFinite(Number(p[shop]))){sums[shop]+=Number(p[shop])*it.qty;known[shop]++;}}});});
 $('summary').innerHTML='<div class="totals">Pendientes: '+pending.length+'<br>Lidl: '+sums.Lidl.toFixed(2)+' € ('+known.Lidl+' precios introducidos)<br>Mercadona: '+sums.Mercadona.toFixed(2)+' € ('+known.Mercadona+' precios introducidos)</div>';

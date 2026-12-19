@@ -1,6 +1,5 @@
-TU COMPRA AMPLIADA - LIDL Y MERCADONA
+TU COMPRA - PRODUCTOS POR CATEGORÍAS
 
-Incluye un catálogo inicial ampliado de más de 300 productos habituales, organizado por secciones y con buscador.
-No representa el inventario completo de las cadenas: surtido, formatos y marcas varían según tienda.
-Los precios están vacíos y se introducen manualmente; no se deben considerar precios actuales verificados.
-La lista y los precios se guardan en el navegador de este móvil. No hay sincronización automática entre teléfonos.
+Esta actualización muestra el catálogo agrupado por categorías y también organiza la lista de compra por categorías.
+El catálogo incluye 361 productos habituales. No representa todas las referencias comerciales de Lidl y Mercadona.
+Los precios deben introducirse manualmente y verificarse en cada tienda.
