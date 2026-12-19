@@ -181,129 +181,12 @@ document.querySelectorAll('#catalog .catalog-category').forEach(section => {
     art.textContent = '';
   }
 });
-// Pantallas individuales para cada categoria
-const categoryPageStyle = document.createElement('style');
-categoryPageStyle.textContent = `
-#category-product-page {
-  position:fixed;
-  inset:0;
-  z-index:99999;
-  background:#f7f9f5;
-  padding:18px;
-  overflow-y:auto;
-}
-#category-product-page .back-category {
-  border:0;
-  border-radius:12px;
-  padding:12px 16px;
-  background:#e5efdf;
-  font-size:16px;
-  font-weight:bold;
-  margin-bottom:18px;
-}
-#category-product-page h2 {
-  font-size:23px;
-  margin:8px 0 18px;
-}
-#category-product-page .catalog {
-  display:grid !important;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:10px;
-}
-`;
-document.head.appendChild(categoryPageStyle);
 
-document.querySelectorAll('#catalog .catalog-category').forEach(section => {
-  const headingButton = section.querySelector('h3 button');
-  const products = section.querySelector('.catalog');
-  if (!headingButton || !products) return;
-
-  headingButton.onclick = () => {
-    const title = headingButton.querySelector('span:nth-child(2)');
-    const page = document.createElement('div');
-    page.id = 'category-product-page';
-
-    const back = document.createElement('button');
-    back.className = 'back-category';
-    back.textContent = '← Volver a categorías';
-
-    const heading = document.createElement('h2');
-    heading.textContent = title ? title.textContent : 'Productos';
-
-    back.onclick = () => {
-      section.appendChild(products);
-      page.remove();
-      document.querySelectorAll('#catalog .catalog-category')
-        .forEach(item => item.style.display = '');
-    };
-
-    page.appendChild(back);
-    page.appendChild(heading);
-    page.appendChild(products);
-    document.body.appendChild(page);
-
-    document.querySelectorAll('#catalog .catalog-category')
-      .forEach(item => item.style.display = 'none');
-  };
-});
-// Nuevo diseño verde y blanco
-const elegantStyle = document.createElement('style');
-
-elegantStyle.textContent = `
-body {
-  background: #e5f0e2 !important;
-  color: #111 !important;
-}
-
-#catalog .catalog-category {
-  background: #fff !important;
-  border: 2px solid #d5e5d0 !important;
-  border-radius: 16px !important;
-  box-shadow: 0 2px 7px rgba(0,0,0,.07);
-}
-
-#catalog .catalog-category > h3 > button {
-  background: #fff !important;
-  color: #111 !important;
-  font-weight: 800 !important;
-  font-size: 17px !important;
-}
-
-#catalog .category-art {
-  border: 1px solid #e4e4e4;
-}
-
-#category-product-page {
-  background: #e5f0e2 !important;
-  color: #111 !important;
-}
-
-#category-product-page h2 {
-  color: #111 !important;
-  font-weight: 800 !important;
-}
-
-#category-product-page .back-category {
-  background: #fff !important;
-  color: #111 !important;
-  border: 2px solid #d5e5d0 !important;
-  font-weight: 800 !important;
-  border-radius: 12px !important;
-}
-`;
-
-document.head.appendChild(elegantStyle);
-// Corrección final de colores verde y blanco
+// DISEÑO DEFINITIVO DE CATEGORIAS Y PANTALLAS DE PRODUCTOS
 (() => {
-  let style = document.getElementById('colores-verde-blanco');
+  const finalDesignStyle = document.createElement('style');
 
-  if (!style) {
-    style = document.createElement('style');
-    style.id = 'colores-verde-blanco';
-    document.head.appendChild(style);
-  }
-
-  style.textContent = `
+  finalDesignStyle.textContent = `
     html, body {
       background: #e5f0e2 !important;
       color: #111 !important;
@@ -314,86 +197,188 @@ document.head.appendChild(elegantStyle);
       color: #111 !important;
     }
 
-    .panel, #catalog .catalog-category {
-      background: #fff !important;
-      color: #111 !important;
-      border: 2px solid #d5e5d0 !important;
-      border-radius: 16px !important;
+    #catalog {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 12px !important;
     }
 
-    #catalog .catalog-category h3,
+    #catalog .catalog-category {
+      background: #fff !important;
+      border: 1px solid #d5e5d0 !important;
+      border-radius: 14px !important;
+      overflow: hidden !important;
+      box-shadow: 0 2px 6px #00000012 !important;
+      padding: 8px !important;
+    }
+
+    #catalog .catalog-category h3 {
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+
     #catalog .catalog-category h3 button {
+      width: 100% !important;
+      min-height: 120px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 7px !important;
       background: #fff !important;
       color: #111 !important;
+      border: 0 !important;
+      font-size: 15px !important;
+      font-weight: bold !important;
+      cursor: pointer !important;
+    }
+
+    #catalog .category-art {
+      display: block !important;
+      width: 100% !important;
+      height: 85px !important;
+      border-radius: 9px !important;
+      background-size: cover !important;
+      background-position: center !important;
+      background-repeat: no-repeat !important;
     }
 
     #category-product-page {
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 99999 !important;
       background: #e5f0e2 !important;
       color: #111 !important;
+      padding: 18px !important;
+      overflow-y: auto !important;
     }
 
     #category-product-page h2 {
       color: #111 !important;
+      margin: 18px 0 !important;
     }
 
-    #category-product-page .back-category {
-      background: #fff !important;
-      color: #111 !important;
-      border: 2px solid #d5e5d0 !important;
-      border-radius: 12px !important;
+    #category-product-page .catalog {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 10px !important;
     }
-  `;
-})();
-// Reparar fotos reales de bebidas y congelados
-(() => {
-  const fixStyle = document.createElement('style');
-  fixStyle.textContent = `
+
     #category-product-page .catalog button {
       background: #fff !important;
       color: #111 !important;
       border: 1px solid #d5e5d0 !important;
       border-radius: 12px !important;
       padding: 14px 8px !important;
-      min-height: 55px;
-      box-shadow: 0 2px 5px #00000012;
+      min-height: 55px !important;
+      box-shadow: 0 2px 5px #00000012 !important;
       font-weight: 600 !important;
     }
+
+    #category-product-page .back-category {
+      background: #fff !important;
+      color: #111 !important;
+      border: 2px solid #b8d3b0 !important;
+      border-radius: 10px !important;
+      padding: 12px 16px !important;
+      font-weight: bold !important;
+      font-size: 15px !important;
+    }
   `;
-  document.head.appendChild(fixStyle);
 
-  function repairPhotos() {
+  document.head.appendChild(finalDesignStyle);
+
+  function applyCategoryDesign() {
     document.querySelectorAll('#catalog .catalog-category').forEach(section => {
-      const title = section.querySelector('h3 button span:nth-child(2)');
-      const art = section.querySelector('.category-art');
-      if (!title || !art) return;
+      const heading = section.querySelector('h3');
+      const products = section.querySelector('.catalog');
 
-      const category = title.textContent.replace(/\s+\(\d+\)$/, '');
+      if (!heading || !products) return;
 
-      if (category === 'Bebidas') {
-        art.style.backgroundImage =
-          'url("https://images.unsplash.com/photo-1744240527287-c8a36653d58b?auto=format&fit=crop&w=500")';
+      let button = heading.querySelector('button');
+
+      if (!button) {
+        const name = heading.textContent.trim();
+        heading.textContent = '';
+
+        button = document.createElement('button');
+
+        const art = document.createElement('span');
+        art.className = 'category-art';
+
+        const title = document.createElement('span');
+        title.textContent = name;
+
+        button.appendChild(art);
+        button.appendChild(title);
+        heading.appendChild(button);
+      }
+
+      let art = button.querySelector('.category-art');
+      let title = button.querySelector('span:nth-child(2)');
+
+      if (!art) {
+        art = document.createElement('span');
+        art.className = 'category-art';
+        button.prepend(art);
+      }
+
+      const category = title
+        ? title.textContent.replace(/\s+\(\d+\)$/, '').trim()
+        : heading.textContent.trim();
+
+      if (typeof categoryPhotos !== 'undefined' && categoryPhotos[category]) {
+        art.style.backgroundImage = `url("${categoryPhotos[category]}")`;
         art.style.backgroundSize = 'cover';
         art.style.backgroundPosition = 'center';
         art.textContent = '';
       }
 
-      if (category === 'Congelados y preparados') {
-        art.style.backgroundImage =
-          'url("https://ip.index.hr/remote/bucket.index.hr/b/index/4a1567db-b4d0-4f9c-8593-ba71ed0c726e.png?height=480&width=480")';
-        art.style.backgroundSize = 'cover';
-        art.style.backgroundPosition = 'center';
-        art.textContent = '';
-      }
+      button.onclick = () => {
+        const currentProducts = section.querySelector('.catalog');
+        if (!currentProducts) return;
+
+        const oldPage = document.getElementById('category-product-page');
+        if (oldPage) oldPage.remove();
+
+        const page = document.createElement('div');
+        page.id = 'category-product-page';
+
+        const back = document.createElement('button');
+        back.className = 'back-category';
+        back.textContent = '← Volver a categorías';
+
+        const pageTitle = document.createElement('h2');
+        pageTitle.textContent = category;
+
+        back.onclick = () => {
+          page.remove();
+
+          // Reconstruir y decorar las categorias actuales
+          render();
+          requestAnimationFrame(applyCategoryDesign);
+        };
+
+        page.appendChild(back);
+        page.appendChild(pageTitle);
+        page.appendChild(currentProducts);
+        document.body.appendChild(page);
+      };
     });
   }
 
-  repairPhotos();
+  // Aplicar el diseño al catálogo actual y a los que se creen después
+  applyCategoryDesign();
 
   const catalog = document.getElementById('catalog');
+
   if (catalog) {
-    new MutationObserver(repairPhotos).observe(catalog, {
-      childList: true,
-      subtree: true
+    const designObserver = new MutationObserver(() => {
+      requestAnimationFrame(applyCategoryDesign);
+    });
+
+    designObserver.observe(catalog, {
+      childList: true
     });
   }
 })();
