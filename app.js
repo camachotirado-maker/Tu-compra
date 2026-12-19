@@ -181,3 +181,68 @@ document.querySelectorAll('#catalog .catalog-category').forEach(section => {
     art.textContent = '';
   }
 });
+// Pantallas individuales para cada categoria
+const categoryPageStyle = document.createElement('style');
+categoryPageStyle.textContent = `
+#category-product-page {
+  position:fixed;
+  inset:0;
+  z-index:99999;
+  background:#f7f9f5;
+  padding:18px;
+  overflow-y:auto;
+}
+#category-product-page .back-category {
+  border:0;
+  border-radius:12px;
+  padding:12px 16px;
+  background:#e5efdf;
+  font-size:16px;
+  font-weight:bold;
+  margin-bottom:18px;
+}
+#category-product-page h2 {
+  font-size:23px;
+  margin:8px 0 18px;
+}
+#category-product-page .catalog {
+  display:grid !important;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+}
+`;
+document.head.appendChild(categoryPageStyle);
+
+document.querySelectorAll('#catalog .catalog-category').forEach(section => {
+  const headingButton = section.querySelector('h3 button');
+  const products = section.querySelector('.catalog');
+  if (!headingButton || !products) return;
+
+  headingButton.onclick = () => {
+    const title = headingButton.querySelector('span:nth-child(2)');
+    const page = document.createElement('div');
+    page.id = 'category-product-page';
+
+    const back = document.createElement('button');
+    back.className = 'back-category';
+    back.textContent = '← Volver a categorías';
+
+    const heading = document.createElement('h2');
+    heading.textContent = title ? title.textContent : 'Productos';
+
+    back.onclick = () => {
+      section.appendChild(products);
+      page.remove();
+      document.querySelectorAll('#catalog .catalog-category')
+        .forEach(item => item.style.display = '');
+    };
+
+    page.appendChild(back);
+    page.appendChild(heading);
+    page.appendChild(products);
+    document.body.appendChild(page);
+
+    document.querySelectorAll('#catalog .catalog-category')
+      .forEach(item => item.style.display = 'none');
+  };
+});
