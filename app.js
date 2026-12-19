@@ -118,3 +118,66 @@ function decorateCatalogCategories() {
 const catalogObserver = new MutationObserver(decorateCatalogCategories);
 catalogObserver.observe(document.getElementById('catalog'), { childList: true });
 decorateCatalogCategories();
+// Diseño de categorias en dos columnas con fotografias
+const photoStyle = document.createElement('style');
+photoStyle.textContent = `
+#catalog {
+  display:grid !important;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  align-items:start;
+}
+#catalog .catalog-category {
+  min-width:0;
+  margin:0;
+  padding:7px;
+  border-radius:15px;
+}
+#catalog .catalog-category > h3 > button {
+  min-height:115px;
+  flex-direction:column;
+  justify-content:center;
+  text-align:center;
+  gap:7px;
+}
+#catalog .category-art {
+  width:100%;
+  height:85px;
+  background-size:cover;
+  background-position:center;
+  font-size:0;
+}
+#catalog .catalog-category .catalog {
+  grid-column:1 / -1;
+}
+@media(max-width:350px) {
+  #catalog { gap:6px; }
+}
+`;
+document.head.appendChild(photoStyle);
+
+const categoryPhotos = {
+  'Fruta y verdura':'https://images.unsplash.com/photo-1542838132-92c53300491e?w=500',
+  'Carne y charcutería':'https://images.unsplash.com/photo-1607623814075-e51df1bdc82f?w=500',
+  'Pescado y marisco':'https://images.unsplash.com/photo-1510130387422-82bed34b37e9?w=500',
+  'Lácteos y huevos':'https://images.unsplash.com/photo-1563636619-e9143da7973b?w=500',
+  'Panadería y desayuno':'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=500',
+  'Despensa, arroz y pasta':'https://images.unsplash.com/photo-1551462147-ff29053bfc14?w=500',
+  'Bebidas':'https://images.unsplash.com/photo-1513558161293-cdab765004c5?w=500',
+  'Congelados y preparados':'https://images.unsplash.com/photo- frozen?w=500',
+  'Dulces y aperitivos':'https://images.unsplash.com/photo-1481391319762-47dff72954d9?w=500',
+  'Limpieza del hogar':'https://images.unsplash.com/photo-1563453392212-326f5e854473?w=500',
+  'Higiene y cuidado personal':'https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?w=500',
+  'Mascotas':'https://images.unsplash.com/photo-1450778869180-41d0601e046e?w=500'
+};
+
+document.querySelectorAll('#catalog .catalog-category').forEach(section => {
+  const title = section.querySelector('h3 button span:nth-child(2)');
+  const art = section.querySelector('.category-art');
+  if (!title || !art) return;
+  const category = title.textContent.replace(/\s+\(\d+\)$/, '');
+  if (categoryPhotos[category]) {
+    art.style.backgroundImage = `url("${categoryPhotos[category]}")`;
+    art.textContent = '';
+  }
+});
