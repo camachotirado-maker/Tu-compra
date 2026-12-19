@@ -246,3 +246,50 @@ document.querySelectorAll('#catalog .catalog-category').forEach(section => {
       .forEach(item => item.style.display = 'none');
   };
 });
+// Nuevo diseño verde y blanco
+const elegantStyle = document.createElement('style');
+
+elegantStyle.textContent = `
+body {
+  background: #e5f0e2 !important;
+  color: #111 !important;
+}
+
+#catalog .catalog-category {
+  background: #fff !important;
+  border: 2px solid #d5e5d0 !important;
+  border-radius: 16px !important;
+  box-shadow: 0 2px 7px rgba(0,0,0,.07);
+}
+
+#catalog .catalog-category > h3 > button {
+  background: #fff !important;
+  color: #111 !important;
+  font-weight: 800 !important;
+  font-size: 17px !important;
+}
+
+#catalog .category-art {
+  border: 1px solid #e4e4e4;
+}
+
+#category-product-page {
+  background: #e5f0e2 !important;
+  color: #111 !important;
+}
+
+#category-product-page h2 {
+  color: #111 !important;
+  font-weight: 800 !important;
+}
+
+#category-product-page .back-category {
+  background: #fff !important;
+  color: #111 !important;
+  border: 2px solid #d5e5d0 !important;
+  font-weight: 800 !important;
+  border-radius: 12px !important;
+}
+`;
+
+document.head.appendChild(elegantStyle);
