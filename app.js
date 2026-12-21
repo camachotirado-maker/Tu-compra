@@ -280,6 +280,7 @@ document.querySelectorAll('#catalog .catalog-category').forEach(section => {
       min-height: 55px !important;
       box-shadow: 0 2px 5px #00000012 !important;
       font-weight: 600 !important;
+      font-size: 26px !important;
     }
 
     #category-product-page .back-category {
