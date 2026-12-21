@@ -453,3 +453,23 @@ async function cargarCatalogosSupermercados() {
 }
 
 cargarCatalogosSupermercados();
+
+
+// Tipografía uniforme en toda la aplicación.
+(() => {
+  const uniformTextStyle = document.createElement('style');
+  uniformTextStyle.textContent = `
+    html body *:not(.category-art) {
+      font-size: 17px !important;
+    }
+    html body #catalog .category-art {
+      font-size: 0 !important;
+    }
+    html body #category-product-page .catalog button,
+    html body #category-product-page .back-category,
+    html body #catalog .catalog-category h3 button {
+      font-size: 17px !important;
+    }
+  `;
+  document.head.appendChild(uniformTextStyle);
+})();
