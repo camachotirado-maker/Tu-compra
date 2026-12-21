@@ -81,7 +81,13 @@ const categoryArt = {
   'Dulces y aperitivos':'🍫',
   'Limpieza del hogar':'🧽',
   'Higiene y cuidado personal':'🧴',
-  'Mascotas':'🐾'
+  'Mascotas':'🐾',
+  'Herramientas y bricolaje':'🛠️',
+  'Hogar y cocina':'🏡',
+  'Ropa y calzado':'👕',
+  'Juguetes y ocio':'🧸',
+  'Electrónica y electrodomésticos':'📱',
+  'Otros productos':'🛒'
 };
 
 const artStyle = document.createElement('style');
@@ -175,7 +181,13 @@ const categoryPhotos = {
   'Dulces y aperitivos':'https://images.unsplash.com/photo-1481391319762-47dff72954d9?w=500',
   'Limpieza del hogar':'https://images.unsplash.com/photo-1563453392212-326f5e854473?w=500',
   'Higiene y cuidado personal':'https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?w=500',
-  'Mascotas':'https://images.unsplash.com/photo-1450778869180-41d0601e046e?w=500'
+  'Mascotas':'https://images.unsplash.com/photo-1450778869180-41d0601e046e?w=500',
+  'Herramientas y bricolaje':'https://theresellersdepot.com/cdn/shop/files/ChatGPT_Image_Mar_14_2026_02_51_30_PM.png?v=1773517903&width=1200',
+  'Hogar y cocina':'https://www.ckcollection.co.uk/cdn/shop/collections/ChatGPT_Image_Feb_10_2026_at_07_32_52_PM.png?v=1770752375',
+  'Ropa y calzado':'https://surplusstandard.com/cdn/shop/articles/ChatGPT_Image_May_5_2026_11_58_38_PM.png?v=1778043688&width=1200',
+  'Juguetes y ocio':'https://surplusstandard.com/cdn/shop/articles/ChatGPT_Image_May_5_2026_11_58_38_PM.png?v=1778043688&width=1200',
+  'Electrónica y electrodomésticos':'https://recyclopedia.ap-south-1.linodeobjects.com/strapi-assets/medium_small_appliances_0962d171f4.png',
+  'Otros productos':'https://free-lines.ru/upload/iblock/780/6t4vbucf9phatntr2e8x2wi3n11wjlhj.png'
 };
 
 document.querySelectorAll('#catalog .catalog-category').forEach(section => {
