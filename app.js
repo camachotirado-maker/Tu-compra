@@ -168,7 +168,6 @@ photoStyle.textContent = `
 }
 `;
 document.head.appendChild(photoStyle);
-
 const categoryPhotos = {
   'Fruta y verdura':'https://images.unsplash.com/photo-1542838132-92c53300491e?w=500',
   'Carne y charcutería':'https://images.unsplash.com/photo-1607623814075-e51df1bdc82f?w=500',
@@ -182,12 +181,12 @@ const categoryPhotos = {
   'Limpieza del hogar':'https://images.unsplash.com/photo-1563453392212-326f5e854473?w=500',
   'Higiene y cuidado personal':'https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?w=500',
   'Mascotas':'https://images.unsplash.com/photo-1450778869180-41d0601e046e?w=500',
-  'Herramientas y bricolaje':'https://theresellersdepot.com/cdn/shop/files/ChatGPT_Image_Mar_14_2026_02_51_30_PM.png?v=1773517903&width=1200',
-  'Hogar y cocina':'https://www.ckcollection.co.uk/cdn/shop/collections/ChatGPT_Image_Feb_10_2026_at_07_32_52_PM.png?v=1770752375',
-  'Ropa y calzado':'https://surplusstandard.com/cdn/shop/articles/ChatGPT_Image_May_5_2026_11_58_38_PM.png?v=1778043688&width=1200',
-  'Juguetes y ocio':'https://surplusstandard.com/cdn/shop/articles/ChatGPT_Image_May_5_2026_11_58_38_PM.png?v=1778043688&width=1200',
-  'Electrónica y electrodomésticos':'https://recyclopedia.ap-south-1.linodeobjects.com/strapi-assets/medium_small_appliances_0962d171f4.png',
-  'Otros productos':'https://free-lines.ru/upload/iblock/780/6t4vbucf9phatntr2e8x2wi3n11wjlhj.png'
+  'Herramientas y bricolaje':'https://images.unsplash.com/photo-1581092918056-0c4c3acd3789?w=700',
+  'Hogar y cocina':'https://images.unsplash.com/photo-1556911220-bff31c812dba?w=700',
+  'Ropa y calzado':'https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?w=700',
+  'Juguetes y ocio':'https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?w=700',
+  'Electrónica y electrodomésticos':'https://images.unsplash.com/photo-1498049794561-7780e7231661?w=700',
+  'Otros productos':'https://images.unsplash.com/photo-1544816155-12df9643f363?w=700'
 };
 
 document.querySelectorAll('#catalog .catalog-category').forEach(section => {
@@ -337,8 +336,7 @@ document.querySelectorAll('#catalog .catalog-category').forEach(section => {
       let art = button.querySelector('.category-art');
       let title = button.querySelector('span:nth-child(2)');
 
-      if (!art) {
-        art = document.createElement('span');
+      if (!art) {        art = document.createElement('span');
         art.className = 'category-art';
         button.prepend(art);
       }
