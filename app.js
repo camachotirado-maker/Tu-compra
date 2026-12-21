@@ -14,6 +14,34 @@ if(sourceProduct && sourceProduct.price!==null && sourceProduct.price!==undefine
 let found=state.items.find(x=>x.name.toLowerCase()===name.toLowerCase()&&x.shop===shop&&!x.done);if(found)found.qty+=Number(qty)||1;else state.items.push({id:Date.now()+Math.random(),name,shop,qty:Number(qty)||1,done:false});save();}
 $('add').onclick=()=>{addItem($('name').value,$('shop').value,$('qty').value);$('name').value='';$('qty').value=1;};
 $('name').addEventListener('keydown',e=>{if(e.key==='Enter')$('add').click();});
+const CATEGORY_OVERRIDE_KEY='tu-compra-category-overrides-v1';
+function categoryProductKey(p){
+  return String(p.shop||'')+'|'+String(p.productId||p.product_id||'')+'|'+String(p.name||'').toLocaleLowerCase('es')+'|'+String(p.brand||'').toLocaleLowerCase('es');
+}
+function applyCategoryOverrides(){
+  try{
+    const overrides=JSON.parse(localStorage.getItem(CATEGORY_OVERRIDE_KEY)||'{}');
+    initialCatalog.forEach(p=>{const category=overrides[categoryProductKey(p)];if(category) p.category=category;});
+  }catch(e){}
+}
+function changeProductCategory(p){
+  const categories=[...new Set(initialCatalog.map(x=>x.category).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
+  const menu=categories.map((c,i)=>(i+1)+'. '+c).join('\\n');
+  const answer=prompt('Cambiar categoría de «'+p.name+'»\\n\\n'+menu+'\\n\\nEscribe el número de la nueva categoría:');
+  if(answer===null)return;
+  const index=Number(answer)-1;
+  if(!Number.isInteger(index)||index<0||index>=categories.length){alert('Número de categoría no válido.');return;}
+  const next=categories[index];
+  if(next===p.category)return;
+  try{
+    const overrides=JSON.parse(localStorage.getItem(CATEGORY_OVERRIDE_KEY)||'{}');
+    overrides[categoryProductKey(p)]=next;
+    localStorage.setItem(CATEGORY_OVERRIDE_KEY,JSON.stringify(overrides));
+    p.category=next;
+    render();
+  }catch(e){alert('No se pudo guardar el cambio en este dispositivo.');}
+}
+
 function render(){
 const term=($('catalogSearch')?.value||'').trim().toLocaleLowerCase('es');
 const shown=initialCatalog.filter(p=>(p.name+' '+p.category+' '+p.brand).toLocaleLowerCase('es').includes(term));
@@ -33,7 +61,15 @@ categoryNames.forEach(category=>{
     let b=document.createElement('button');
     b.textContent=p.name;
     b.title=p.category+(p.brand?' · '+p.brand:'');
-    b.onclick=()=>addItem(p.name,p.shop);
+    let holdTimer=null;
+    let held=false;
+    b.addEventListener('pointerdown',()=>{
+      held=false;
+      holdTimer=setTimeout(()=>{held=true;changeProductCategory(p);},650);
+    });
+    ['pointerup','pointerleave','pointercancel'].forEach(eventName=>b.addEventListener(eventName,()=>clearTimeout(holdTimer)));
+    b.addEventListener('contextmenu',e=>{e.preventDefault();changeProductCategory(p);});
+    b.onclick=()=>{if(held){held=false;return;}addItem(p.name,p.shop);};
     group.appendChild(b);
   });
   section.appendChild(group);
@@ -467,6 +503,7 @@ async function cargarCatalogosSupermercados() {
       const key = p.shop + '|' + p.name.toLocaleLowerCase('es') + '|' + p.brand.toLocaleLowerCase('es');
       if (!currentKeys.has(key)) initialCatalog.push(p);
     });
+    applyCategoryOverrides();
 
     const updated = data.updated_at ? new Date(data.updated_at).toLocaleString('es-ES') : 'fecha no indicada';
     const counts = data.counts || {};
