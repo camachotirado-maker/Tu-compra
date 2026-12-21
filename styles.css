@@ -32,7 +32,7 @@ footer{text-align:center;padding:20px}
 #category-product-page .back-category{background:white;color:#111;border:2px solid #d5e5d0}
 /* Tamaño intermedio y legible para las tarjetas de productos */
 #category-product-page .catalog button {
-  font-size: 19px !important;
+  font-size: 17px !important;
   font-weight: 700 !important;
   min-height: 65px !important;
   line-height: 1.25 !important;
