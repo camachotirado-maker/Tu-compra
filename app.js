@@ -26,8 +26,9 @@ function applyCategoryOverrides(){
 }
 function changeProductCategory(p){
   const categories=[...new Set(initialCatalog.map(x=>x.category).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
-  const menu=categories.map((c,i)=>(i+1)+'. '+c).join('\\n');
-  const answer=prompt('Cambiar categoría de «'+p.name+'»\\n\\n'+menu+'\\n\\nEscribe el número de la nueva categoría:');
+  const nl=String.fromCharCode(10);
+  const menu=categories.map((c,i)=>(i+1)+'. '+c).join(nl);
+  const answer=prompt('Cambiar categoría de «'+p.name+'»'+nl+nl+menu+nl+nl+'Escribe el número de la nueva categoría:');
   if(answer===null)return;
   const index=Number(answer)-1;
   if(!Number.isInteger(index)||index<0||index>=categories.length){alert('Número de categoría no válido.');return;}
@@ -41,7 +42,6 @@ function changeProductCategory(p){
     render();
   }catch(e){alert('No se pudo guardar el cambio en este dispositivo.');}
 }
-
 function render(){
 const term=($('catalogSearch')?.value||'').trim().toLocaleLowerCase('es');
 const shown=initialCatalog.filter(p=>(p.name+' '+p.category+' '+p.brand).toLocaleLowerCase('es').includes(term));
