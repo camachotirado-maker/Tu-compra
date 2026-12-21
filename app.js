@@ -442,7 +442,7 @@ async function cargarCatalogosSupermercados() {
       .filter(p => p && p.name && (p.shop === 'Lidl' || p.shop === 'Mercadona'))
       .map(p => ({
         name: String(p.name).trim(),
-        category: categoriaCorregida(p.name, p.category),
+        category: String(p.category || 'Otros productos'),
         shop: p.shop,
         brand: String(p.brand || ''),
         price: (typeof p.price === 'number' && Number.isFinite(p.price)) ? p.price : null,
