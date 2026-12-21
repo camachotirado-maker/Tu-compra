@@ -45,3 +45,11 @@ footer{text-align:center;padding:20px}
     font-size: 24px !important;
   }
 }
+/* Letras grandes en la pantalla de productos */
+#category-product-page .catalog button {
+  font-size: 25px !important;
+  font-weight: 700 !important;
+  min-height: 75px !important;
+  line-height: 1.3 !important;
+  padding: 16px 10px !important;
+}
