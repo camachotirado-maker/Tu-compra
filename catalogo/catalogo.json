@@ -5584,7 +5584,7 @@
     {
       "name": "Macarrón al huevo Hacendado",
       "shop": "Mercadona",
-      "category": "Lácteos y huevos",
+      "category": "Despensa, arroz y pasta",
       "brand": "Hacendado",
       "product_id": "6300",
       "price": 1.5,
@@ -6604,7 +6604,7 @@
     {
       "name": "Crema de pollo Hacendado con verduras",
       "shop": "Mercadona",
-      "category": "Carne y charcutería",
+      "category": "Congelados y preparados",
       "brand": "Hacendado",
       "product_id": "8448",
       "price": 1,
@@ -26214,7 +26214,7 @@
     {
       "name": "Papilla verduritas con pollo y ternera Hero Solo +6 meses",
       "shop": "Mercadona",
-      "category": "Carne y charcutería",
+      "category": "Congelados y preparados",
       "brand": "Hero Solo",
       "product_id": "9058",
       "price": 1.8,
@@ -26284,7 +26284,7 @@
     {
       "name": "Papilla zanahorias baby con ternera Hero Solo +6 meses",
       "shop": "Mercadona",
-      "category": "Carne y charcutería",
+      "category": "Congelados y preparados",
       "brand": "Hero Solo",
       "product_id": "9242",
       "price": 1.8,
@@ -26294,7 +26294,7 @@
     {
       "name": "Papilla arroz con pollo Hero Solo +6 meses",
       "shop": "Mercadona",
-      "category": "Despensa, arroz y pasta",
+      "category": "Congelados y preparados",
       "brand": "Hero Solo",
       "product_id": "9247",
       "price": 1.8,
@@ -26304,7 +26304,7 @@
     {
       "name": "Papilla verduritas con merluza Hero Solo +6 meses",
       "shop": "Mercadona",
-      "category": "Pescado y marisco",
+      "category": "Congelados y preparados",
       "brand": "Hero Solo",
       "product_id": "9280",
       "price": 1.8,
@@ -26334,7 +26334,7 @@
     {
       "name": "Papilla verduritas con delicias de pavo Hero Solo natur +6 meses",
       "shop": "Mercadona",
-      "category": "Carne y charcutería",
+      "category": "Congelados y preparados",
       "brand": "Hero Solo",
       "product_id": "9246",
       "price": 1.8,
@@ -26394,7 +26394,7 @@
     {
       "name": "Papilla verduritas con pollo Hero Solo buenas noches +6 meses",
       "shop": "Mercadona",
-      "category": "Carne y charcutería",
+      "category": "Congelados y preparados",
       "brand": "Hero Solo",
       "product_id": "9288",
       "price": 2.85,
@@ -26424,7 +26424,7 @@
     {
       "name": "Papilla zanahorias con arroz en caldito de pollo Hero Solo +6 meses",
       "shop": "Mercadona",
-      "category": "Despensa, arroz y pasta",
+      "category": "Congelados y preparados",
       "brand": "Hero Solo",
       "product_id": "9259",
       "price": 1.8,
@@ -26574,7 +26574,7 @@
     {
       "name": "Papilla lentejas con verduritas y jamón Hero Solo recetas caseras +8 meses",
       "shop": "Mercadona",
-      "category": "Carne y charcutería",
+      "category": "Congelados y preparados",
       "brand": "Hero Solo",
       "product_id": "9298",
       "price": 2.95,
@@ -27854,7 +27854,7 @@
     {
       "name": "Vinagre de Limpieza Bosque Verde concentrado",
       "shop": "Mercadona",
-      "category": "Despensa, arroz y pasta",
+      "category": "Limpieza del hogar",
       "brand": "Bosque Verde",
       "product_id": "49402",
       "price": 0.9,
@@ -42284,7 +42284,7 @@
     {
       "name": "Cortado en cápsula descafeinado Hacendado",
       "shop": "Mercadona",
-      "category": "Bebidas",
+      "category": "Despensa, arroz y pasta",
       "brand": "Hacendado",
       "product_id": "23404",
       "price": 3.35,
