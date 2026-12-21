@@ -20,7 +20,7 @@ const shown=initialCatalog.filter(p=>(p.name+' '+p.category+' '+p.brand).toLocal
 $('catalog').innerHTML='';
 const categoryNames=[...new Set(initialCatalog.map(p=>p.category))];
 categoryNames.forEach(category=>{
-  const products=shown.filter(p=>p.category===category);
+  const products=shown.filter(p=>p.category===category).sort((a,b)=>a.name.localeCompare(b.name,'es',{sensitivity:'base',numeric:true}));
   if(!products.length)return;
   const section=document.createElement('section');
   section.className='catalog-category';
@@ -48,7 +48,7 @@ itemCategories.forEach(category=>{
   const heading=document.createElement('h3');
   heading.textContent=category;
   section.appendChild(heading);
-  state.items.filter(it=>((initialCatalog.find(p=>p.name.toLowerCase()===it.name.toLowerCase())||{}).category||'Otros productos')===category).forEach(it=>{
+  state.items.filter(it=>((initialCatalog.find(p=>p.name.toLowerCase()===it.name.toLowerCase())||{}).category||'Otros productos')===category).sort((a,b)=>a.name.localeCompare(b.name,'es',{sensitivity:'base',numeric:true})).forEach(it=>{
     let row=document.createElement('div');row.className='item'+(it.done?' done':'');
     let check=document.createElement('input');check.type='checkbox';check.checked=it.done;check.onchange=()=>{it.done=check.checked;save();};
     let nm=document.createElement('span');nm.className='name';nm.textContent=it.name+' × '+it.qty+' · '+it.shop;
