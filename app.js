@@ -402,6 +402,30 @@ document.querySelectorAll('#catalog .catalog-category').forEach(section => {
 })();
 
 
+// Corrección de categorías: el catálogo de origen a veces etiqueta mal productos.
+function categoriaCorregida(nombre, categoriaOriginal) {
+  const n = String(nombre || '').toLocaleLowerCase('es');
+  const tiene = (...terms) => terms.some(t => n.includes(t));
+  if (tiene('perro','gato','mascota','arena para gato','rascador para gato','correa para perro','comida perro','comida gato','snack perro')) return 'Mascotas';
+  if (tiene('taladro','broca','sierra','lijadora','atornillador','destornillador','alicate','llave inglesa','llave de vaso','martillo','tornillo','clavo','herramienta','parkside','soldadura','amoladora','caja de herramientas','cinta métrica','cutter','cúter','jardinera','cortacésped','manguera','tijeras de jardín')) return 'Herramientas y bricolaje';
+  if (tiene('pañal','champú','champu','desodorante','gel de ducha','gel íntim','pasta dentífrica','cepillo dental','enjuague bucal','crema facial','crema corporal','afeitadora','cortapelos','maquillaje','perfume','colonia','higiene','compresa','tampón','protector solar','laca de uñas','joyero')) return 'Higiene y cuidado personal';
+  if (tiene('detergente','suavizante','lavavajillas','lejía','lejia','limpiador','limpiahogar','estropajo','quitamanchas','abrillantador','amoniaco','amoníaco','desatascador','limpiamáquinas','limpiacristales','bolsas de basura','bayeta','fregasuelos','vinagre de limpieza')) return 'Limpieza del hogar';
+  if (tiene('camiseta','pantalón','pantalon','jersey','chaqueta','vestido','falda','sudadera','calcetín','calcetin','ropa','calzado','zapato','botas','botines','zapatillas','braga','sujetador','bóxer','boxer','leggings','mallas','abrigo','chaleco','camisa','blusa','pijama','mono de nieve','gorra','guantes','bufanda','body para bebé','cárdigan','cardigan')) return 'Ropa y calzado';
+  if (tiene('muñeca','muñeco','lego','puzzle','puzle','juguete','peluche','pista de coches','pista de canicas','coche teledirigido','coche rc','juego de mesa','plastilina','hot wheels','superthings','playmobil','figuras','patines infantiles','dron infantil','circuito de canicas','disfraz infantil')) return 'Juguetes y ocio';
+  if (tiene('móvil','movil','smartphone','teléfono','telefono','tablet','ordenador','portátil','portatil','auriculares','altavoz bluetooth','televisor','televisión','television','cable usb','cargador','bombilla led','plafón led','plafon led','lámpara led','lampara led','diana electrónica','diana electronica','reloj inteligente','ratón inalámbrico','raton inalambrico')) return 'Electrónica y electrodomésticos';
+  if (tiene('sartén','sarten','olla','cacerola','cuchillo','vajilla','vasos','tazas','platos','cuencos','molde','utensilio de cocina','tabla de cortar','licuadora','batidora','cafetera','tostadora','freidora','procesador de alimentos','menaje','mantel','sábana','sabana','manta','almohada','colchón','colchon','mueble','estantería','estanteria','armario','lámpara de mesa','lampara de mesa','alfombra','cortina','toalla','perchero','espejo')) return 'Hogar y cocina';
+  if (tiene('zumo','jugo','refresco','agua mineral','agua con gas','bebida de','cerveza','vino','licor','sidra','tónica','tonica','isotónica','isotonica','energética','energetica','café listo','cafe listo','té frío','te frio','kombucha')) return 'Bebidas';
+  if (tiene('congelad','ultracongelad','helado','hielo','pizza','nuggets','croquetas','empanadillas','churros','rabas','bastones de','preparado de paella','lasaña congelada','lasaña preparada')) return 'Congelados y preparados';
+  if (tiene('pollo','pavo','ternera','cerdo','cordero','conejo','carne picada','solomillo','chuleta','costilla','hamburguesa','salchicha','chorizo','jamón','jamon','bacon','fuet','salchichón','salchichon','morcilla','lomo','embutido','fiambre','albóndiga','albondiga','codillo')) return 'Carne y charcutería';
+  if (tiene('merluza','salmón','salmon','bacalao','atún','atun','sardina','boquerón','boqueron','gamba','langostino','mejillón','mejillon','almeja','pulpo','calamar','sepia','pescado','marisco','lubina','dorada','trucha','caballa','surimi','anchoa','berberecho')) return 'Pescado y marisco';
+  if (tiene('leche','yogur','yogurt','queso','huevo','nata','mantequilla','margarina','kéfir','kefir','flan','natillas','cuajada','postre lácteo','postre lacteo','bífidus','bifidus','mozzarella','requesón','requeson','bebida láctea','bebida lactea')) return 'Lácteos y huevos';
+  if (tiene('pan','barra','baguette','croissant','napolitana','magdalena','bizcocho','galleta','cereal','avena','muesli','granola','tostada','biscote','rosquilla','donut','donuts','bollería','bolleria','masa de hojaldre','masa fresca pizza','picos','regañá','regaña')) return 'Panadería y desayuno';
+  if (tiene('manzana','pera','uva','plátano','platano','naranja','mandarina','limón','limon','fresa','frambuesa','arándano','arandano','kiwi','mango','piña','pina','melón','melon','sandía','sandia','cereza','melocotón','melocoton','aguacate','patata','tomate','cebolla','ajo','zanahoria','lechuga','pepino','pimiento','calabacín','calabacin','berenjena','brócoli','brocoli','coliflor','espinaca','puerro','apio','calabaza','champiñón','champinon','seta','judía verde','judia verde','espárrago','esparrago','repollo','rúcula','rucula','canónigo','canonigo','acelga','cilantro','perejil','jengibre','remolacha','fruta','verdura','ensalada fresca')) return 'Fruta y verdura';
+  if (tiene('arroz','pasta','macarrón','macarron','espagueti','tallarín','tallarin','lenteja','garbanzo','alubia','harina','azúcar','azucar','sal fina','sal gorda','aceite','vinagre','salsa','tomate frito','tomate triturado','conserva','atún en lata','atun en lata','caldo','sopa','legumbre','cuscús','cuscus','quinoa','maíz dulce','maiz dulce','especia','pimentón','pimenton','cacao en polvo','café molido','cafe molido','té en')) return 'Despensa, arroz y pasta';
+  if (tiene('chocolate','caramelo','bombón','bombon','chuche','gominola','patatas fritas','snack','aperitivo','palomitas','frutos secos','pipas','almendra','nuez','avellana','barrita','dulce','membrillo','postre','mousse','panna cotta','licor dulce')) return 'Dulces y aperitivos';
+  return categoriaOriginal || 'Otros productos';
+}
+
 // CATÁLOGO AUTOMÁTICO DE LIDL Y MERCADONA (datos publicados por sus tiendas online)
 window.catalogSourceNote = 'Cargando catálogo actualizado…';
 
@@ -418,7 +442,7 @@ async function cargarCatalogosSupermercados() {
       .filter(p => p && p.name && (p.shop === 'Lidl' || p.shop === 'Mercadona'))
       .map(p => ({
         name: String(p.name).trim(),
-        category: String(p.category || 'Otros productos'),
+        category: categoriaCorregida(p.name, p.category),
         shop: p.shop,
         brand: String(p.brand || ''),
         price: (typeof p.price === 'number' && Number.isFinite(p.price)) ? p.price : null,
