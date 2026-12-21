@@ -4324,7 +4324,7 @@
     {
       "name": "Alioli con perejil Hacendado",
       "shop": "Mercadona",
-      "category": "Fruta y verdura",
+      "category": "Despensa, arroz y pasta",
       "brand": "Hacendado",
       "product_id": "7973",
       "price": 1.45,
@@ -6094,7 +6094,7 @@
     {
       "name": "Patatas cocidas Hacendado",
       "shop": "Mercadona",
-      "category": "Fruta y verdura",
+      "category": "Congelados y preparados",
       "brand": "Hacendado",
       "product_id": "15534",
       "price": 1.9,
@@ -9474,7 +9474,7 @@
     {
       "name": "Flautas de pollo y queso",
       "shop": "Mercadona",
-      "category": "Lácteos y huevos",
+      "category": "Congelados y preparados",
       "brand": "",
       "product_id": "2137",
       "price": 2.3,
@@ -10574,7 +10574,7 @@
     {
       "name": "San Jacobos empanados de york y queso Hacendado ultracongelados",
       "shop": "Mercadona",
-      "category": "Lácteos y huevos",
+      "category": "Congelados y preparados",
       "brand": "Hacendado",
       "product_id": "63321",
       "price": 1.35,
@@ -10794,7 +10794,7 @@
     {
       "name": "Tequeños de queso Hacendado ultracongelados",
       "shop": "Mercadona",
-      "category": "Lácteos y huevos",
+      "category": "Congelados y preparados",
       "brand": "Hacendado",
       "product_id": "13413",
       "price": 4.7,
@@ -11194,7 +11194,7 @@
     {
       "name": "Fingers de queso Hacendado ultracongelados",
       "shop": "Mercadona",
-      "category": "Lácteos y huevos",
+      "category": "Congelados y preparados",
       "brand": "Hacendado",
       "product_id": "63739",
       "price": 2.3,
@@ -11394,7 +11394,7 @@
     {
       "name": "Bocaditos de queso y chile Hot Cheese Hacendado ultracongelados",
       "shop": "Mercadona",
-      "category": "Lácteos y huevos",
+      "category": "Congelados y preparados",
       "brand": "Hacendado",
       "product_id": "21846",
       "price": 2.3,
@@ -11704,7 +11704,7 @@
     {
       "name": "Maíz dulce Hacendado ultracongelado",
       "shop": "Mercadona",
-      "category": "Dulces y aperitivos",
+      "category": "Congelados y preparados",
       "brand": "Hacendado",
       "product_id": "61289",
       "price": 1.24,
@@ -11884,7 +11884,7 @@
     {
       "name": "Baguette ajo y finas hierbas Hacendado ultracongeladas",
       "shop": "Mercadona",
-      "category": "Panadería y desayuno",
+      "category": "Congelados y preparados",
       "brand": "Hacendado",
       "product_id": "17995",
       "price": 2,
@@ -30354,7 +30354,7 @@
     {
       "name": "Vaso pequeño Bosque Verde apto para bebida caliente",
       "shop": "Mercadona",
-      "category": "Bebidas",
+      "category": "Hogar y cocina",
       "brand": "Bosque Verde",
       "product_id": "67981",
       "price": 1.35,
@@ -30464,7 +30464,7 @@
     {
       "name": "Vaso mediano Bosque Verde apto para bebida caliente",
       "shop": "Mercadona",
-      "category": "Bebidas",
+      "category": "Hogar y cocina",
       "brand": "Bosque Verde",
       "product_id": "35627",
       "price": 2.35,
@@ -34114,7 +34114,7 @@
     {
       "name": "Salchichas cocidas estilo Frankfurt con queso Hacendado de pollo y cerdo sabor ahumado",
       "shop": "Mercadona",
-      "category": "Lácteos y huevos",
+      "category": "Carne y charcutería",
       "brand": "Hacendado",
       "product_id": "53100",
       "price": 1.95,
@@ -34604,7 +34604,7 @@
     {
       "name": "Salchichas cocidas estilo Viena con queso Hacendado de pollo y cerdo sabor ahumado",
       "shop": "Mercadona",
-      "category": "Lácteos y huevos",
+      "category": "Carne y charcutería",
       "brand": "Hacendado",
       "product_id": "53030",
       "price": 1.7,
@@ -35174,7 +35174,7 @@
     {
       "name": "Salchichas cocidas bocata queso Hacendado",
       "shop": "Mercadona",
-      "category": "Lácteos y huevos",
+      "category": "Carne y charcutería",
       "brand": "Hacendado",
       "product_id": "53048",
       "price": 2.1,
@@ -35524,7 +35524,7 @@
     {
       "name": "Salchichas cocidas con leche Campofrío de pollo, cerdo y pavo",
       "shop": "Mercadona",
-      "category": "Lácteos y huevos",
+      "category": "Carne y charcutería",
       "brand": "Campofrío",
       "product_id": "52884",
       "price": 1.25,
@@ -46404,7 +46404,7 @@
     {
       "name": "Jarra filtrante »Aluna«, con cartucho de filtrado de agua MAXTRA PRO All-In-1.",
       "shop": "Lidl",
-      "category": "Bebidas",
+      "category": "Hogar y cocina",
       "brand": "BRITA",
       "product_id": "100369955",
       "price": 18.99,
