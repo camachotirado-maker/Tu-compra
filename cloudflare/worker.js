@@ -56,9 +56,10 @@ async function readCatalogFile(fileUrl, token) {
   const metadataResponse = await githubRequest(fileUrl + `?ref=${BRANCH}`, token);
   if (!metadataResponse.ok) return { response: metadataResponse };
   const file = await metadataResponse.json();
-  // GitHub Contents API no incluye el contenido completo de archivos mayores de 1 MB.
-  const rawResponse = await fetch(file.download_url, {
-    headers: { "Authorization": `Bearer ${token}`, "Accept": "application/vnd.github.raw" }
+  // Para archivos grandes, pedir el contenido raw directamente a la API de GitHub.
+  // Se conserva el SHA de la respuesta de metadatos para poder actualizar el archivo después.
+  const rawResponse = await githubRequest(fileUrl + `?ref=${BRANCH}`, token, {
+    headers: { "Accept": "application/vnd.github.raw" }
   });
   if (!rawResponse.ok) return { response: rawResponse };
   try { return { file, catalog: JSON.parse(await rawResponse.text()) }; }
