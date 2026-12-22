@@ -1,0 +1,125 @@
+/**
+ * Tu Compra — Cloudflare Worker para guardar cambios de categoría en GitHub.
+ *
+ * Configura estos secrets en Cloudflare:
+ *   GITHUB_TOKEN       Token fine-grained con Contents: Read and write SOLO en Tu-compra.
+ *   TURNSTILE_SECRET   Clave secreta del widget Turnstile.
+ *
+ * Variable:
+ *   TURNSTILE_SITE_KEY Clave pública del widget Turnstile.
+ *
+ * Después de desplegar, configura la URL del Worker en la aplicación.
+ */
+const OWNER = "camachotirado-maker";
+const REPO = "Tu-compra";
+const BRANCH = "main";
+const CATALOG_PATH = "catalogo/catalogo.json";
+const ALLOWED_ORIGIN = "https://camachotirado-maker.github.io";
+
+function cors(origin) {
+  const allowed = origin === ALLOWED_ORIGIN ? origin : ALLOWED_ORIGIN;
+  return {
+    "Access-Control-Allow-Origin": allowed,
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
+    "Vary": "Origin"
+  };
+}
+function json(data, status, origin) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { "Content-Type": "application/json; charset=utf-8", ...cors(origin) }
+  });
+}
+async function verifyTurnstile(token, secret, ip) {
+  const body = new URLSearchParams({ secret, response: token });
+  if (ip) body.set("remoteip", ip);
+  const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+    method: "POST",
+    body
+  });
+  const result = await response.json();
+  return result.success === true;
+}
+async function githubRequest(url, token, options = {}) {
+  return fetch(url, {
+    ...options,
+    headers: {
+      "Authorization": `Bearer ${token}`,
+      "Accept": "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28",
+      ...(options.headers || {})
+    }
+  });
+}
+export default {
+  async fetch(request, env) {
+    const origin = request.headers.get("Origin") || "";
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: cors(origin) });
+    }
+    if (origin !== ALLOWED_ORIGIN) return json({ error: "Origen no permitido" }, 403, origin);
+    if (!env.GITHUB_TOKEN) return json({ error: "Falta configurar GITHUB_TOKEN" }, 500, origin);
+
+    if (request.method === "GET") {
+      const url = `https://api.github.com/repos/${OWNER}/${REPO}/contents/${CATALOG_PATH}?ref=${BRANCH}`;
+      const response = await githubRequest(url, env.GITHUB_TOKEN);
+      if (!response.ok) return json({ error: "No se pudo leer el catálogo" }, 502, origin);
+      const file = await response.json();
+      const catalog = JSON.parse(atob(file.content.replace(/\n/g, "")));
+      const overrides = {};
+      for (const product of (catalog.products || [])) {
+        const key = [product.shop || "", product.product_id || "", String(product.name || "").toLocaleLowerCase("es"), String(product.brand || "").toLocaleLowerCase("es")].join("|");
+        overrides[key] = product.category || "";
+      }
+      return json({ overrides }, 200, origin);
+    }
+
+    if (request.method !== "POST") return json({ error: "Método no permitido" }, 405, origin);
+    if (!env.TURNSTILE_SECRET) return json({ error: "Falta configurar TURNSTILE_SECRET" }, 500, origin);
+
+    let body;
+    try { body = await request.json(); } catch { return json({ error: "Solicitud no válida" }, 400, origin); }
+    const { shop, productId, name, brand, category, turnstileToken } = body || {};
+    if (!name || !category || !turnstileToken || !["Lidl", "Mercadona", "Ambos"].includes(shop)) {
+      return json({ error: "Faltan datos obligatorios" }, 400, origin);
+    }
+    const validTurnstile = await verifyTurnstile(turnstileToken, env.TURNSTILE_SECRET, request.headers.get("CF-Connecting-IP"));
+    if (!validTurnstile) return json({ error: "No se pudo verificar la solicitud" }, 403, origin);
+
+    const fileUrl = `https://api.github.com/repos/${OWNER}/${REPO}/contents/${CATALOG_PATH}`;
+    const get = await githubRequest(fileUrl + `?ref=${BRANCH}`, env.GITHUB_TOKEN);
+    if (!get.ok) return json({ error: "No se pudo leer el catálogo de GitHub" }, 502, origin);
+    const file = await get.json();
+    let catalog;
+    try { catalog = JSON.parse(atob(file.content.replace(/\n/g, ""))); }
+    catch { return json({ error: "El catálogo de GitHub no es JSON válido" }, 500, origin); }
+
+    const normalizedName = String(name).trim().toLocaleLowerCase("es");
+    const match = (catalog.products || []).find(p =>
+      String(p.shop || "") === shop &&
+      (productId ? String(p.product_id || "") === String(productId) :
+        String(p.name || "").trim().toLocaleLowerCase("es") === normalizedName &&
+        String(p.brand || "").toLocaleLowerCase("es") === String(brand || "").toLocaleLowerCase("es"))
+    );
+    if (!match) return json({ error: "No se encontró el producto en el catálogo compartido" }, 404, origin);
+    match.category = String(category);
+
+    const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(catalog, null, 2))));
+    const put = await githubRequest(fileUrl, env.GITHUB_TOKEN, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        message: `Actualizar categoría: ${String(name).slice(0, 70)}`,
+        content: encoded,
+        sha: file.sha,
+        branch: BRANCH
+      })
+    });
+    if (!put.ok) {
+      const detail = await put.text();
+      return json({ error: "GitHub no pudo guardar el cambio", detail: detail.slice(0, 300) }, 502, origin);
+    }
+    return json({ ok: true, category }, 200, origin);
+  }
+};
