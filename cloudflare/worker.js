@@ -77,7 +77,10 @@ export default {
     if (request.method === "GET") {
       const url = `https://api.github.com/repos/${OWNER}/${REPO}/contents/${CATALOG_PATH}`;
       const loaded = await readCatalogFile(url, env.GITHUB_TOKEN);
-      if (loaded.response && !loaded.response.ok) return json({ error: "No se pudo leer el catálogo" }, 502, origin);
+      if (loaded.response && !loaded.response.ok) {
+        const detail = (await loaded.response.text()).slice(0, 500);
+        return json({ error: "No se pudo leer el catálogo", githubStatus: loaded.response.status, detail }, 502, origin);
+      }
       if (loaded.error) return json({ error: loaded.error }, 500, origin);
       const catalog = loaded.catalog;
       const overrides = {};
@@ -102,7 +105,10 @@ export default {
 
     const fileUrl = `https://api.github.com/repos/${OWNER}/${REPO}/contents/${CATALOG_PATH}`;
     const loaded = await readCatalogFile(fileUrl, env.GITHUB_TOKEN);
-    if (loaded.response && !loaded.response.ok) return json({ error: "No se pudo leer el catálogo de GitHub" }, 502, origin);
+    if (loaded.response && !loaded.response.ok) {
+      const detail = (await loaded.response.text()).slice(0, 500);
+      return json({ error: "No se pudo leer el catálogo de GitHub", githubStatus: loaded.response.status, detail }, 502, origin);
+    }
     if (loaded.error) return json({ error: loaded.error }, 500, origin);
     const file = loaded.file;
     const catalog = loaded.catalog;
