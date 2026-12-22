@@ -70,7 +70,7 @@ async function saveSharedCategory(p,category){
             shop:p.shop,productId:p.productId||'',name:p.name,brand:p.brand||'',category,turnstileToken:token
           })});
           const result=await response.json();
-          if(!response.ok)throw new Error(result.error||'No se pudo sincronizar.');
+          if(!response.ok){const diagnostic=result.githubStatus?` (GitHub ${result.githubStatus}: ${result.detail||'sin detalle'})`:'';throw new Error((result.error||'No se pudo sincronizar.')+diagnostic);}
           info.textContent='¡Cambio compartido correctamente!';
           setTimeout(close,1200);
         }catch(error){
