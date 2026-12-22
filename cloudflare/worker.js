@@ -66,7 +66,8 @@ export default {
       const response = await githubRequest(url, env.GITHUB_TOKEN);
       if (!response.ok) return json({ error: "No se pudo leer el catálogo" }, 502, origin);
       const file = await response.json();
-      const catalog = JSON.parse(atob(file.content.replace(/\n/g, "")));
+      const bytes = Uint8Array.from(atob(file.content.replace(/\n/g, "")), ch => ch.charCodeAt(0));
+      const catalog = JSON.parse(new TextDecoder().decode(bytes));
       const overrides = {};
       for (const product of (catalog.products || [])) {
         const key = [product.shop || "", product.product_id || "", String(product.name || "").toLocaleLowerCase("es"), String(product.brand || "").toLocaleLowerCase("es")].join("|");
@@ -92,7 +93,10 @@ export default {
     if (!get.ok) return json({ error: "No se pudo leer el catálogo de GitHub" }, 502, origin);
     const file = await get.json();
     let catalog;
-    try { catalog = JSON.parse(atob(file.content.replace(/\n/g, ""))); }
+    try {
+      const bytes = Uint8Array.from(atob(file.content.replace(/\n/g, "")), ch => ch.charCodeAt(0));
+      catalog = JSON.parse(new TextDecoder().decode(bytes));
+    }
     catch { return json({ error: "El catálogo de GitHub no es JSON válido" }, 500, origin); }
 
     const normalizedName = String(name).trim().toLocaleLowerCase("es");
@@ -105,7 +109,11 @@ export default {
     if (!match) return json({ error: "No se encontró el producto en el catálogo compartido" }, 404, origin);
     match.category = String(category);
 
-    const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(catalog, null, 2))));
+    const text = JSON.stringify(catalog, null, 2);
+    const bytes = new TextEncoder().encode(text);
+    let binary = "";
+    for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+    const encoded = btoa(binary);
     const put = await githubRequest(fileUrl, env.GITHUB_TOKEN, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
