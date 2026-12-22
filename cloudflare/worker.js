@@ -52,6 +52,19 @@ async function githubRequest(url, token, options = {}) {
     }
   });
 }
+async function readCatalogFile(fileUrl, token) {
+  const metadataResponse = await githubRequest(fileUrl + `?ref=${BRANCH}`, token);
+  if (!metadataResponse.ok) return { response: metadataResponse };
+  const file = await metadataResponse.json();
+  // GitHub Contents API no incluye el contenido completo de archivos mayores de 1 MB.
+  const rawResponse = await fetch(file.download_url, {
+    headers: { "Authorization": `Bearer ${token}`, "Accept": "application/vnd.github.raw" }
+  });
+  if (!rawResponse.ok) return { response: rawResponse };
+  try { return { file, catalog: JSON.parse(await rawResponse.text()) }; }
+  catch { return { error: "El catálogo de GitHub no es JSON válido" }; }
+}
+
 export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
@@ -62,12 +75,11 @@ export default {
     if (!env.GITHUB_TOKEN) return json({ error: "Falta configurar GITHUB_TOKEN" }, 500, origin);
 
     if (request.method === "GET") {
-      const url = `https://api.github.com/repos/${OWNER}/${REPO}/contents/${CATALOG_PATH}?ref=${BRANCH}`;
-      const response = await githubRequest(url, env.GITHUB_TOKEN);
-      if (!response.ok) return json({ error: "No se pudo leer el catálogo" }, 502, origin);
-      const file = await response.json();
-      const bytes = Uint8Array.from(atob(file.content.replace(/\n/g, "")), ch => ch.charCodeAt(0));
-      const catalog = JSON.parse(new TextDecoder().decode(bytes));
+      const url = `https://api.github.com/repos/${OWNER}/${REPO}/contents/${CATALOG_PATH}`;
+      const loaded = await readCatalogFile(url, env.GITHUB_TOKEN);
+      if (loaded.response && !loaded.response.ok) return json({ error: "No se pudo leer el catálogo" }, 502, origin);
+      if (loaded.error) return json({ error: loaded.error }, 500, origin);
+      const catalog = loaded.catalog;
       const overrides = {};
       for (const product of (catalog.products || [])) {
         const key = [product.shop || "", product.product_id || "", String(product.name || "").toLocaleLowerCase("es"), String(product.brand || "").toLocaleLowerCase("es")].join("|");
@@ -89,15 +101,11 @@ export default {
     if (!validTurnstile) return json({ error: "No se pudo verificar la solicitud" }, 403, origin);
 
     const fileUrl = `https://api.github.com/repos/${OWNER}/${REPO}/contents/${CATALOG_PATH}`;
-    const get = await githubRequest(fileUrl + `?ref=${BRANCH}`, env.GITHUB_TOKEN);
-    if (!get.ok) return json({ error: "No se pudo leer el catálogo de GitHub" }, 502, origin);
-    const file = await get.json();
-    let catalog;
-    try {
-      const bytes = Uint8Array.from(atob(file.content.replace(/\n/g, "")), ch => ch.charCodeAt(0));
-      catalog = JSON.parse(new TextDecoder().decode(bytes));
-    }
-    catch { return json({ error: "El catálogo de GitHub no es JSON válido" }, 500, origin); }
+    const loaded = await readCatalogFile(fileUrl, env.GITHUB_TOKEN);
+    if (loaded.response && !loaded.response.ok) return json({ error: "No se pudo leer el catálogo de GitHub" }, 502, origin);
+    if (loaded.error) return json({ error: loaded.error }, 500, origin);
+    const file = loaded.file;
+    const catalog = loaded.catalog;
 
     const normalizedName = String(name).trim().toLocaleLowerCase("es");
     const match = (catalog.products || []).find(p =>
