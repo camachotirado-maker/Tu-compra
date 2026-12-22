@@ -24,6 +24,68 @@ function applyCategoryOverrides(){
     initialCatalog.forEach(p=>{const category=overrides[categoryProductKey(p)];if(category) p.category=category;});
   }catch(e){}
 }
+const CATEGORY_SYNC_URL='https://tu-compra-sync.camachotirado.workers.dev';
+const TURNSTILE_SITE_KEY='0x4AAAAAAG8no9hAX4vLuwdl';
+
+async function loadTurnstileApi(){
+  if(window.turnstile)return;
+  await new Promise((resolve,reject)=>{
+    const existing=document.querySelector('script[data-tu-compra-turnstile]');
+    if(existing){existing.addEventListener('load',resolve,{once:true});existing.addEventListener('error',reject,{once:true});return;}
+    const script=document.createElement('script');
+    script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    script.async=true;script.defer=true;script.dataset.tuCompraTurnstile='1';
+    script.onload=resolve;script.onerror=reject;document.head.appendChild(script);
+  });
+  if(!window.turnstile)throw new Error('Turnstile no está disponible.');
+}
+
+async function saveSharedCategory(p,category){
+  if(p.shop!=='Lidl'&&p.shop!=='Mercadona'){
+    alert('El cambio se ha guardado en este móvil. La sincronización compartida está disponible para productos del catálogo de Lidl y Mercadona.');
+    return;
+  }
+  const overlay=document.createElement('div');
+  overlay.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:18px;';
+  const panel=document.createElement('div');
+  panel.style.cssText='background:white;color:#222;border-radius:14px;padding:20px;max-width:360px;width:100%;box-shadow:0 8px 30px #0004;text-align:center;';
+  const title=document.createElement('h3');title.textContent='Sincronizar cambio';title.style.fontSize='19px';
+  const info=document.createElement('p');info.textContent='Verificando la solicitud para compartir este cambio con todos los dispositivos.';info.style.fontSize='16px';
+  const widget=document.createElement('div');widget.id='tu-compra-turnstile';widget.style.margin='12px auto';
+  const cancel=document.createElement('button');cancel.textContent='Cancelar';cancel.style.cssText='padding:10px 18px;border:0;border-radius:8px;background:#eee;font-size:16px;';
+  panel.append(title,info,widget,cancel);overlay.appendChild(panel);document.body.appendChild(overlay);
+  let closed=false,widgetId=null;
+  const close=()=>{if(closed)return;closed=true;try{if(widgetId!==null&&window.turnstile)window.turnstile.remove(widgetId);}catch(e){}overlay.remove();};
+  cancel.onclick=close;
+  try{
+    await loadTurnstileApi();
+    widgetId=window.turnstile.render(widget,{
+      sitekey:TURNSTILE_SITE_KEY,
+      appearance:'interaction-only',
+      callback:async token=>{
+        if(closed)return;
+        info.textContent='Guardando el cambio para todos los dispositivos…';
+        try{
+          const response=await fetch(CATEGORY_SYNC_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+            shop:p.shop,productId:p.productId||'',name:p.name,brand:p.brand||'',category,turnstileToken:token
+          })});
+          const result=await response.json();
+          if(!response.ok)throw new Error(result.error||'No se pudo sincronizar.');
+          info.textContent='¡Cambio compartido correctamente!';
+          setTimeout(close,1200);
+        }catch(error){
+          info.textContent='El cambio sigue guardado en este móvil, pero no se pudo compartir: '+error.message;
+          cancel.textContent='Cerrar';
+        }
+      },
+      'error-callback':()=>{info.textContent='No se pudo completar la verificación. El cambio sigue guardado en este móvil.';cancel.textContent='Cerrar';}
+    });
+  }catch(error){
+    info.textContent='El cambio sigue guardado en este móvil. No se pudo iniciar la verificación de seguridad.';
+    cancel.textContent='Cerrar';
+  }
+}
+
 function changeProductCategory(p){
   const categories=[...new Set(initialCatalog.map(x=>x.category).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
   const nl=String.fromCharCode(10);
@@ -40,6 +102,7 @@ function changeProductCategory(p){
     localStorage.setItem(CATEGORY_OVERRIDE_KEY,JSON.stringify(overrides));
     p.category=next;
     render();
+    saveSharedCategory(p,next);
   }catch(e){alert('No se pudo guardar el cambio en este dispositivo.');}
 }
 function render(){
@@ -504,6 +567,18 @@ async function cargarCatalogosSupermercados() {
       if (!currentKeys.has(key)) initialCatalog.push(p);
     });
     applyCategoryOverrides();
+    try {
+      const sharedResponse = await fetch(CATEGORY_SYNC_URL, { method: 'GET', cache: 'no-store' });
+      if (sharedResponse.ok) {
+        const sharedData = await sharedResponse.json();
+        const localOverrides = JSON.parse(localStorage.getItem(CATEGORY_OVERRIDE_KEY) || '{}');
+        const combinedOverrides = { ...localOverrides, ...(sharedData.overrides || {}) };
+        localStorage.setItem(CATEGORY_OVERRIDE_KEY, JSON.stringify(combinedOverrides));
+        applyCategoryOverrides();
+      }
+    } catch (syncError) {
+      // Si no hay conexión con el servicio compartido, se conserva el catálogo local.
+    }
 
     const updated = data.updated_at ? new Date(data.updated_at).toLocaleString('es-ES') : 'fecha no indicada';
     const counts = data.counts || {};
