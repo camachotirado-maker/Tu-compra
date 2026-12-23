@@ -156,7 +156,7 @@ function renderRecipes(){
  });
 }
 function normaliseRecipeName(value){
- return String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLocaleLowerCase('es').trim();
+ return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('es').trim();
 }
 
 function render(){
