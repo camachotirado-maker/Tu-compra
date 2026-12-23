@@ -120,7 +120,16 @@ categoryNames.forEach(category=>{
   section.appendChild(heading);
   const group=document.createElement('div');
   group.className='catalog';
+  let currentLetter = '';
   products.forEach(p=>{
+    const letter = Array.from(p.name.trim())[0].toLocaleUpperCase('es') || '#';
+    if (letter !== currentLetter) {
+      currentLetter = letter;
+      const letterHeading = document.createElement('h4');
+      letterHeading.className = 'catalog-letter';
+      letterHeading.textContent = letter;
+      group.appendChild(letterHeading);
+    }
     let b=document.createElement('button');
     b.textContent=p.name;
     b.title=p.category+(p.brand?' · '+p.brand:'');
@@ -379,6 +388,17 @@ document.querySelectorAll('#catalog .catalog-category').forEach(section => {
       display: grid !important;
       grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
       gap: 10px !important;
+    }
+
+    #category-product-page .catalog-letter {
+      grid-column: 1 / -1 !important;
+      margin: 14px 0 2px !important;
+      padding: 7px 10px !important;
+      border-radius: 9px !important;
+      background: #d5e5d0 !important;
+      color: #23451f !important;
+      font-size: 20px !important;
+      font-weight: 800 !important;
     }
 
     #category-product-page .catalog button {
