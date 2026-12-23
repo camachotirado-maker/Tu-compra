@@ -94,3 +94,17 @@ footer{text-align:center;padding:20px}
 .home-card-description{display:block;width:calc(100% - 4px);max-width:none;margin:0;padding:0 10px 9px;border-radius:0 0 9px 9px;background:rgba(0,0,0,.48);font-size:13px!important;font-weight:600;line-height:1.35;color:#fff;text-shadow:0 1px 2px #000}
 .home-card-arrow{right:13px;bottom:18px;font-size:27px!important;font-weight:800;color:#fff;text-shadow:0 2px 4px #000}
 @media(max-width:380px){.home-card-title{font-size:18px!important;padding:7px 8px 4px}.home-card-description{font-size:12px!important;padding:0 8px 8px}}
+
+
+/* Tarjetas: título encima de la foto y explicación debajo */
+.home-card{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;min-height:0;padding:0 0 11px;background:#fff;color:#214b2c;text-align:left}
+.home-card-title{order:0;display:block;width:auto;margin:0;padding:11px 12px 9px;background:#fff;border-radius:0;color:#214b2c;font-size:19px!important;font-weight:800;line-height:1.2;text-shadow:none}
+.home-card-photo{order:1;position:relative;inset:auto;z-index:0;width:100%;height:112px;flex:0 0 112px;overflow:hidden}
+.home-card-photo img{width:100%;height:100%;object-fit:cover}
+.home-card::before{display:none}
+.home-card-description{order:2;display:block;width:auto;max-width:none;margin:0;padding:9px 12px 2px;background:#fff;border-radius:0;color:#526452;font-size:13px!important;font-weight:500;line-height:1.35;text-shadow:none}
+.home-card-arrow{order:3;position:static;align-self:flex-end;margin:0 12px 0 0;color:#628866;font-size:22px!important;text-shadow:none;line-height:1}
+.home-card{box-shadow:0 3px 12px #203b2018;border:1px solid #dce8d8}
+.backup-card{grid-column:1/-1;min-height:0}
+.backup-card .home-card-photo{height:125px;flex-basis:125px}
+@media(max-width:380px){.home-card-title{font-size:17px!important;padding:10px 10px 8px}.home-card-photo{height:100px;flex-basis:100px}.home-card-description{font-size:12px!important;padding:8px 10px 2px}.backup-card .home-card-photo{height:112px;flex-basis:112px}}
