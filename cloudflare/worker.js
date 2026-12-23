@@ -96,7 +96,7 @@ export default {
         single ? "Genera UNA receta nueva para sustituir la receta indicada. No repitas el plato ni hagas una variación superficial." : "Genera exactamente 10 recetas diferentes para comidas y 10 para cenas.",
         family ? "Es un recetario familiar variado: reparte guisos, verduras, carnes, pescados, arroces, pastas, legumbres y platos al horno." : "Prioriza aprovechar los productos de la lista y mantén variedad real: guisos, verduras, carnes, pescados, arroces, pastas, legumbres y platos al horno.",
         "Todas las cantidades deben ser para EXACTAMENTE 5 personas. Especifica cantidades y unidades en cada ingrediente.",
-        "Incluye tiempo razonable, ingredientes completos y pasos claros, ordenados y seguros.",
+        "Incluye tiempo razonable, 5 a 8 ingredientes por receta y solo 3 o 4 pasos breves, claros y seguros. Mantén cada receta concisa para que quepan las 20.",
         "Incluye los ingredientes que falten para que la aplicación pueda señalarlos como pendientes de compra.",
         "No repitas recetas. Responde solo con JSON válido, sin Markdown.",
         single ? "Tipo de plato: " + mealType + ". Receta que debes evitar: " + String(body.avoid || "").slice(0,120) : "",
@@ -109,8 +109,9 @@ export default {
             { role: "system", content: "Responde únicamente con JSON válido, sin bloques Markdown ni comentarios." },
             { role: "user", content: prompt }
           ],
-          max_tokens: 7000,
-          temperature: 0.8
+          max_completion_tokens: 16000,
+          chat_template_kwargs: { enable_thinking: false },
+          temperature: 0.5
         });
         const output = String(generated && generated.response || "").trim().replace(/^\x60{3}(?:json)?\s*/i, "").replace(/\s*\x60{3}$/, "");
         const parsed = JSON.parse(output);
