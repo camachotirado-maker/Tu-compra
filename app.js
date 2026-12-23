@@ -386,7 +386,8 @@ $('import').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let data
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));
 render();
 
-document.querySelectorAll('[data-recipe-type]').forEach(button=>button.addEventListener('click',()=>{recipeType=button.dataset.recipeType;document.querySelectorAll('[data-recipe-type]').forEach(b=>b.classList.toggle('active',b===button));renderRecipes();}));\n$('refreshRecipes').addEventListener('click',generateRecipes);
+document.querySelectorAll('[data-recipe-type]').forEach(button=>button.addEventListener('click',()=>{recipeType=button.dataset.recipeType;document.querySelectorAll('[data-recipe-type]').forEach(b=>b.classList.toggle('active',b===button));renderRecipes();}));
+$('refreshRecipes').addEventListener('click',generateRecipes);
 $('catalogSearch').addEventListener('input',render);
 // Categorias visuales desplegables
 const categoryArt = {
