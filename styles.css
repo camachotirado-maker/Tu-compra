@@ -117,3 +117,20 @@ footer{text-align:center;padding:20px}
 .shop-list-empty{margin:8px 4px 12px;color:#687568;font-size:14px}
 .shop-list-section .item-category h4{margin:12px 0 5px;padding:7px 9px;border-left:3px solid #b7d5b2;background:#fff;border-radius:6px;color:#344b37}
 .shop-list-section .item{background:#fff;padding:10px 8px;border-radius:7px;margin:4px 0}
+
+
+/* Recetas basadas en los productos añadidos a Mi lista */
+.recipe-tabs{display:flex;gap:10px;margin:14px 0}
+.recipe-tabs button{flex:1;padding:12px;border:1px solid #cbdcc7;border-radius:12px;background:#f4f8f2;color:#285d36;font-weight:700}
+.recipe-tabs button.active{background:#287a45;color:#fff;border-color:#287a45}
+.recipe-card{margin:11px 0;border:1px solid #dce8d8;border-radius:13px;background:#fff;overflow:hidden}
+.recipe-card summary{display:flex;flex-direction:column;gap:5px;padding:14px;cursor:pointer;list-style:none}
+.recipe-card summary::-webkit-details-marker{display:none}
+.recipe-card summary strong{font-size:16px;color:#244f30}
+.recipe-meta{font-size:13px;color:#657565}
+.recipe-match{font-size:13px;color:#287a45;font-weight:700}
+.recipe-detail{padding:0 15px 15px;color:#344534;font-size:14px;line-height:1.5}
+.recipe-detail ul,.recipe-detail ol{padding-left:22px;margin:7px 0 14px}
+.recipe-detail li{margin:5px 0}
+.recipe-add-missing{width:100%;padding:11px;border:0;border-radius:10px;background:#287a45;color:white;font-weight:700}
+.recipe-ready{padding:10px;background:#edf6ed;border-radius:9px;color:#285d36;font-weight:600}
