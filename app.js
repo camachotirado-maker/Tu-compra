@@ -121,7 +121,7 @@ function renderRecipes(){
  const data=generatedRecipes[recipeMode];
  if(!data||!Array.isArray(data.comidas)||!Array.isArray(data.cenas)){if(note)note.textContent=recipeMode==='lista'?'Prepara «Mi lista» y pulsa «Actualizar recetas» para generar 10 comidas y 10 cenas.':'Genera recetas familiares variadas para 5 personas.';host.textContent='Todavía no hay recetas en este apartado. Pulsa «Actualizar recetas» para empezar.';return;}
  if(note){const date=data.generatedAt?new Date(data.generatedAt):null;note.textContent=date&&!Number.isNaN(date.getTime())?'Propuestas generadas el '+date.toLocaleDateString('es-ES')+'. Todas las recetas son para 5 personas.':'Recetas para 5 personas.';}
- renderRecipeCards(host,data[recipeType]||[],recipeMode);
+ renderRecipeCards(host,data[recipeType==='comida'?'comidas':'cenas']||[],recipeMode);
 }
 function renderRecipeCards(host,recipes,mode){
  const known=new Set(state.items.filter(x=>!x.done).map(x=>normaliseRecipeName(x.name)));
