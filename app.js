@@ -428,6 +428,36 @@ document.querySelectorAll('#catalog .catalog-category').forEach(section => {
       font-size: 19 px !important;
     }
 
+    #category-product-page .category-product-search {
+      display: block !important;
+      box-sizing: border-box !important;
+      width: 100% !important;
+      margin: 0 0 8px !important;
+      padding: 14px 16px !important;
+      border: 2px solid #b8d3b0 !important;
+      border-radius: 12px !important;
+      background: #fff !important;
+      color: #222 !important;
+      font-size: 17px !important;
+      outline: none !important;
+    }
+
+    #category-product-page .category-product-search:focus {
+      border-color: #287a45 !important;
+      box-shadow: 0 0 0 3px #287a4520 !important;
+    }
+
+    #category-product-page .category-search-info {
+      margin: 0 0 12px !important;
+      color: #42613d !important;
+      font-size: 14px !important;
+    }
+
+    #category-product-page .catalog-letter-group[hidden],
+    #category-product-page .catalog-letter-products > button[hidden] {
+      display: none !important;
+    }
+
     #category-product-page .back-category {
       background: #fff !important;
       color: #111 !important;
@@ -529,6 +559,41 @@ document.querySelectorAll('#catalog .catalog-category').forEach(section => {
         const pageTitle = document.createElement('h2');
         pageTitle.textContent = category;
 
+        // Buscador instantáneo limitado a los productos de esta categoría.
+        const categorySearch = document.createElement('input');
+        categorySearch.type = 'search';
+        categorySearch.className = 'category-product-search';
+        categorySearch.placeholder = 'Busca por nombre o unas letras (ej. agu)';
+        categorySearch.setAttribute('aria-label', 'Buscar productos de ' + category);
+        categorySearch.autocomplete = 'off';
+
+        const searchInfo = document.createElement('p');
+        searchInfo.className = 'category-search-info';
+        searchInfo.setAttribute('aria-live', 'polite');
+
+        const normalizeSearch = value => String(value || '').toLocaleLowerCase('es')
+          .normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').trim();
+
+        const filterCategoryProducts = () => {
+          const query = normalizeSearch(categorySearch.value);
+          let visibleCount = 0;
+          currentProducts.querySelectorAll('.catalog-letter-group').forEach(letterGroup => {
+            const buttons = Array.from(letterGroup.querySelectorAll('.catalog-letter-products > button'));
+            let groupCount = 0;
+            buttons.forEach(productButton => {
+              const matches = !query || normalizeSearch(productButton.textContent).includes(query);
+              productButton.hidden = !matches;
+              if (matches) { visibleCount++; groupCount++; }
+            });
+            letterGroup.hidden = groupCount === 0;
+          });
+          searchInfo.textContent = query
+            ? (visibleCount ? visibleCount + (visibleCount === 1 ? ' producto encontrado' : ' productos encontrados') : 'No hay productos que coincidan.')
+            : 'Escribe unas letras para filtrar rápidamente.';
+        };
+        categorySearch.addEventListener('input', filterCategoryProducts);
+        filterCategoryProducts();
+
         back.onclick = () => {
           page.remove();
 
@@ -539,6 +604,8 @@ document.querySelectorAll('#catalog .catalog-category').forEach(section => {
 
         page.appendChild(back);
         page.appendChild(pageTitle);
+        page.appendChild(categorySearch);
+        page.appendChild(searchInfo);
         page.appendChild(currentProducts);
         document.body.appendChild(page);
       };
