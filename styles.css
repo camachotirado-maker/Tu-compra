@@ -134,3 +134,6 @@ footer{text-align:center;padding:20px}
 .recipe-detail li{margin:5px 0}
 .recipe-add-missing{width:100%;padding:11px;border:0;border-radius:10px;background:#287a45;color:white;font-weight:700}
 .recipe-ready{padding:10px;background:#edf6ed;border-radius:9px;color:#285d36;font-weight:600}
+
+.recipe-refresh{display:block;width:100%;margin:12px 0 16px;padding:14px 18px;border:0;border-radius:12px;background:#287a45;color:#fff;font-size:16px;font-weight:800;cursor:pointer}
+.recipe-refresh:disabled{opacity:.65;cursor:wait}
