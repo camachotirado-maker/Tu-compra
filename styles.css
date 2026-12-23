@@ -72,3 +72,16 @@ footer{text-align:center;padding:20px}
 .page-back{display:inline-flex;align-items:center;gap:6px;margin:2px 0 4px;padding:10px 14px;background:#f7fbf5;border:1px solid #cbdcc7;border-radius:10px;color:#285d36}
 .app-page>.panel{margin-top:10px}
 @media(max-width:380px){.home-menu{gap:9px}.home-card{min-height:155px;padding:13px 11px}.home-card-title{font-size:16px!important}.home-card-description{font-size:12px!important}}
+
+
+/* Fotografías en los cuatro accesos de la pantalla inicial */
+.home-card{overflow:hidden;isolation:isolate;min-height:174px;padding:0;border:0;color:#fff;background:#355b40}
+.home-card-photo{position:absolute;inset:0;z-index:-2;display:block}
+.home-card-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+.home-card::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(0,0,0,.03) 15%,rgba(0,0,0,.72) 100%)}
+.home-card-title{margin:auto 14px 0;color:#fff;font-size:18px!important;text-shadow:0 1px 3px #0008}
+.home-card-description{margin:0 14px 15px;color:#fff;font-size:12px!important;text-shadow:0 1px 3px #000;text-wrap:pretty}
+.home-card-arrow{right:12px;bottom:10px;color:#fff;text-shadow:0 1px 4px #000}
+.home-card-title,.home-card-description,.home-card-arrow{position:relative;z-index:1}
+.backup-card{min-height:138px}
+@media(max-width:380px){.home-card{min-height:158px}.backup-card{min-height:128px}}
