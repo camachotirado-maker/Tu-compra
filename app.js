@@ -281,17 +281,21 @@ document.querySelectorAll('[data-export-action]').forEach(button=>button.addEven
     else await shareOrDownloadListFile(blob,'lista-de-la-compra.pdf','Lista de la compra en PDF');
     return;
   }
+  let printWindow=null;
+  if(action==='print-image'){
+    printWindow=window.open('','_blank');
+    if(!printWindow){alert('Permite las ventanas emergentes para preparar la impresión.');return;}
+  }
   try{
-    const blob=await makeListImage();if(!blob){alert('Tu lista no tiene productos pendientes.');return;}
+    const blob=await makeListImage();if(!blob){if(printWindow)printWindow.close();alert('Tu lista no tiene productos pendientes.');return;}
     if(action==='download-image')downloadListFile(blob,'lista-de-la-compra.png');
     if(action==='share-image')await shareOrDownloadListFile(blob,'lista-de-la-compra.png','Lista de la compra en imagen');
     if(action==='print-image'){
-      const url=URL.createObjectURL(blob),win=window.open('','_blank');
-      if(!win){URL.revokeObjectURL(url);alert('Permite las ventanas emergentes para preparar la impresión.');return;}
-      win.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Lista de la compra</title><style>body{margin:0;text-align:center}img{max-width:100%;height:auto}@media print{img{width:100%}}</style></head><body><img src="'+url+'" onload="setTimeout(()=>window.print(),250)"></body></html>');
-      win.document.close();
+      const url=URL.createObjectURL(blob);
+      printWindow.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Lista de la compra</title><style>body{margin:0;text-align:center}img{max-width:100%;height:auto}@media print{img{width:100%}}</style></head><body><img src="'+url+'" onload="setTimeout(()=>window.print(),250)"></body></html>');
+      printWindow.document.close();
     }
-  }catch(e){alert('No se pudo preparar la imagen en este dispositivo.');}
+  }catch(e){if(printWindow)printWindow.close();alert('No se pudo preparar la imagen en este dispositivo.');}
 }));
 $('printList').onclick=()=>{
   const pending=getPendingList();
