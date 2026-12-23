@@ -106,15 +106,21 @@ export default {
       try {
         const generated = await env.AI.run("@cf/google/gemma-4-26b-a4b-it", {
           messages: [
-            { role: "system", content: "Responde únicamente con JSON válido, sin bloques Markdown ni comentarios." },
+            { role: "system", content: "Devuelve únicamente un objeto JSON válido, sin Markdown ni texto adicional." },
             { role: "user", content: prompt }
           ],
+          response_format: { type: "json_object" },
           max_completion_tokens: 16000,
           chat_template_kwargs: { enable_thinking: false },
-          temperature: 0.5
+          temperature: 0.3
         });
-        const output = String(generated && generated.response || "").trim().replace(/^\x60{3}(?:json)?\s*/i, "").replace(/\s*\x60{3}$/, "");
-        const parsed = JSON.parse(output);
+        const rawOutput = generated?.response ?? generated?.choices?.[0]?.message?.content ?? generated?.result?.response ?? "";
+        const output = (typeof rawOutput === "string" ? rawOutput : JSON.stringify(rawOutput)).trim()
+          .replace(/^\x60{3}(?:json)?\s*/i, "").replace(/\s*\x60{3}$/, "");
+        if (!output) return json({ error: "La IA no devolvió contenido de texto. Inténtalo de nuevo." }, 502, origin);
+        let parsed;
+        try { parsed = JSON.parse(output); }
+        catch { return json({ error: "La IA devolvió una respuesta incompleta o no válida. Inténtalo de nuevo." }, 502, origin); }
         const cleanRecipe = recipe => ({ name: String(recipe && recipe.name || "Receta"), time: String(recipe && recipe.time || "40 min"), serves: 5, ingredients: Array.isArray(recipe && recipe.ingredients) ? recipe.ingredients.map(String).slice(0,30) : [], steps: Array.isArray(recipe && recipe.steps) ? recipe.steps.map(String).slice(0,15) : [] });
         if (single) {
           if (!parsed.recipe || !Array.isArray(parsed.recipe.ingredients) || !Array.isArray(parsed.recipe.steps)) return json({ error: "La IA no ha devuelto una receta completa." }, 502, origin);
