@@ -74,6 +74,55 @@ export default {
       return new Response(null, { status: 204, headers: cors(origin) });
     }
     if (origin !== ALLOWED_ORIGIN) return json({ error: "Origen no permitido" }, 403, origin);
+    const url = new URL(request.url);
+    if (url.pathname === "/recipes" && request.method === "POST") {
+      if (!env.AI) return json({ error: "Falta activar Workers AI en las conexiones del Worker de Cloudflare." }, 503, origin);
+      let body;
+      try { body = await request.json(); } catch { return json({ error: "La lista enviada no es válida." }, 400, origin); }
+      const items = Array.isArray(body && body.items) ? body.items : [];
+      if (!items.length || items.length > 100) return json({ error: "Añade entre 1 y 100 productos pendientes a Mi lista." }, 400, origin);
+      const cleanItems = items.map(item => ({
+        name: String(item && item.name || "").trim().slice(0, 100),
+        qty: Math.max(1, Math.min(99, Number(item && item.qty) || 1))
+      })).filter(item => item.name);
+      if (!cleanItems.length) return json({ error: "No se encontraron productos válidos en Mi lista." }, 400, origin);
+      const schema = { comidas: [{ name: "nombre", time: "30 min", serves: 2, ingredients: ["ingrediente"], steps: ["paso"] }], cenas: [{ name: "nombre", time: "20 min", serves: 2, ingredients: ["ingrediente"], steps: ["paso"] }] };
+      const prompt = [
+        "Eres un cocinero práctico especializado en cocina casera española, económica y variada.",
+        "Crea exactamente 10 recetas DIFERENTES para comidas y 10 para cenas usando como base principal los productos de esta lista de compra.",
+        "Aprovecha tantos productos de la lista como sea razonable. Puedes añadir ingredientes básicos económicos que falten, pero deben aparecer en ingredients para que la aplicación los marque como faltantes.",
+        "No inventes que un ingrediente está en la lista si no aparece. No repitas recetas ni cambies solo el nombre.",
+        "Las recetas deben ser realistas, variadas, con cantidades para 2 personas, tiempos razonables e instrucciones claras y seguras.",
+        "Devuelve SOLO un objeto JSON válido con esta estructura: " + JSON.stringify(schema) + ". Cada lista debe tener exactamente 10 recetas.",
+        "Productos pendientes de la lista de compra: " + JSON.stringify(cleanItems)
+      ].join("\n");
+      try {
+        const generated = await env.AI.run("@cf/meta/llama-3.1-8b-instruct", {
+          messages: [
+            { role: "system", content: "Responde únicamente con JSON válido, sin bloques Markdown ni comentarios." },
+            { role: "user", content: prompt }
+          ],
+          max_tokens: 7000,
+          temperature: 0.8
+        });
+        const output = String(generated && generated.response || "").trim();
+        const parsed = JSON.parse(output);
+        if (!Array.isArray(parsed.comidas) || !Array.isArray(parsed.cenas) || parsed.comidas.length < 10 || parsed.cenas.length < 10) {
+          return json({ error: "La IA no ha devuelto las 20 recetas completas. Pulsa actualizar para intentarlo otra vez." }, 502, origin);
+        }
+        const valid = list => list.slice(0, 10).map(recipe => ({
+          name: String(recipe.name || "Receta"),
+          time: String(recipe.time || "30 min"),
+          serves: 2,
+          ingredients: Array.isArray(recipe.ingredients) ? recipe.ingredients.map(String).slice(0, 20) : [],
+          steps: Array.isArray(recipe.steps) ? recipe.steps.map(String).slice(0, 10) : []
+        }));
+        return json({ comidas: valid(parsed.comidas), cenas: valid(parsed.cenas) }, 200, origin);
+      } catch (error) {
+        return json({ error: "No se pudieron generar las recetas. " + String(error && error.message || "").slice(0, 180) }, 502, origin);
+      }
+    }
+
     if (!env.GITHUB_TOKEN) return json({ error: "Falta configurar GITHUB_TOKEN" }, 500, origin);
 
     if (request.method === "GET") {
