@@ -482,6 +482,18 @@ document.querySelectorAll('#catalog .catalog-category').forEach(section => {
         document.body.appendChild(page);
       };
     });
+
+    // Ordenar las secciones visibles por el texto real de sus títulos.
+    const catalogRoot = document.getElementById('catalog');
+    if (catalogRoot) {
+      const sections = [...catalogRoot.querySelectorAll(':scope > .catalog-category')];
+      sections.sort((a, b) => {
+        const nameA = (a.querySelector('h3 button span:nth-child(2)')?.textContent || a.querySelector('h3')?.textContent || '').replace(/\\s+\\(\\d+\\)$/, '').trim();
+        const nameB = (b.querySelector('h3 button span:nth-child(2)')?.textContent || b.querySelector('h3')?.textContent || '').replace(/\\s+\\(\\d+\\)$/, '').trim();
+        return nameA.localeCompare(nameB, 'es', { sensitivity: 'base' });
+      });
+      sections.forEach(section => catalogRoot.appendChild(section));
+    }
   }
 
   // Aplicar el diseño al catálogo actual y a los que se creen después
