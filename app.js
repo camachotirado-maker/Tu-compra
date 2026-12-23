@@ -109,7 +109,7 @@ function render(){
 const term=($('catalogSearch')?.value||'').trim().toLocaleLowerCase('es');
 const shown=initialCatalog.filter(p=>(p.name+' '+p.category+' '+p.brand).toLocaleLowerCase('es').includes(term));
 $('catalog').innerHTML='';
-const categoryNames=[...new Set(initialCatalog.map(p=>p.category))];
+const categoryNames=[...new Set(initialCatalog.map(p=>p.category))].sort((a,b)=>a.localeCompare(b,'es',{sensitivity:'base'}));
 categoryNames.forEach(category=>{
   const products=shown.filter(p=>p.category===category).sort((a,b)=>a.name.localeCompare(b.name,'es',{sensitivity:'base',numeric:true}));
   if(!products.length)return;
