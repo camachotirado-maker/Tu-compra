@@ -104,7 +104,7 @@ export default {
         "Estructura JSON exacta: " + JSON.stringify(schema)
       ].filter(Boolean).join("\\n");
       try {
-        const generated = await env.AI.run("@cf/meta/llama-3.1-8b-instruct", {
+        const generated = await env.AI.run("@cf/google/gemma-4-26b-a4b-it", {
           messages: [
             { role: "system", content: "Responde únicamente con JSON válido, sin bloques Markdown ni comentarios." },
             { role: "user", content: prompt }
