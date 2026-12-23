@@ -143,44 +143,51 @@ let recipeType='comida';
 function renderRecipes(){
  const host=$('recipeResults');if(!host)return;
  const known=new Set(state.items.map(x=>normaliseRecipeName(x.name)));
- host.innerHTML='';
- const weeklyRecipes=recipeIdeas.filter(r=>r.type===recipeType);
+ host.replaceChildren();
+ const pool=recipeIdeas.filter(r=>r.type===recipeType);
+ if(!pool.length){host.textContent='Estamos preparando recetas para esta sección.';return;}
  const date=new Date();
  const jan1=new Date(date.getFullYear(),0,1);
  const weekNumber=Math.floor((((date-jan1)/86400000)+jan1.getDay()+6)/7);
- const start=(weekNumber*10)%weeklyRecipes.length;
- const weeklySelection=Array.from({length:10},(_,i)=>weeklyRecipes[(start+i)%weeklyRecipes.length]);
+ const start=(weekNumber*10)%pool.length;
+ const weeklySelection=[];
+ for(let offset=0;offset<pool.length&&weeklySelection.length<10;offset++){
+   const recipe=pool[(start+offset)%pool.length];
+   if(!weeklySelection.some(item=>item.name===recipe.name))weeklySelection.push(recipe);
+ }
  const recipes=weeklySelection.sort((a,b)=>{
    const score=r=>r.ingredients.filter(i=>known.has(normaliseRecipeName(i))).length;
    return score(b)-score(a);
  });
  const weekNote=$('recipeWeekNote');
- if(weekNote)weekNote.textContent='10 ideas de '+(recipeType==='comida'?'comida':'cena')+' · selección renovada cada semana';
- recipes.forEach(recipe=>{
-   const matches=recipe.ingredients.filter(i=>known.has(normaliseRecipeName(i)));
-   const missing=recipe.ingredients.filter(i=>!known.has(normaliseRecipeName(i)));
-   const card=document.createElement('article');card.className='recipe-card';
-   const details=document.createElement('details');
-   const summary=document.createElement('summary');
-   const heading=document.createElement('strong');heading.textContent=recipe.name;
-   const meta=document.createElement('span');meta.className='recipe-meta';meta.textContent='⏱ '+recipe.time+' · '+recipe.serves+' personas';
-   const status=document.createElement('span');status.className='recipe-match';status.textContent=matches.length+' de '+recipe.ingredients.length+' ingredientes en tu lista';
-   summary.append(heading,meta,status);details.appendChild(summary);
-   const body=document.createElement('div');body.className='recipe-detail';
-   const ingTitle=document.createElement('strong');ingTitle.textContent='Ingredientes';
-   const ingList=document.createElement('ul');
-   recipe.ingredients.forEach(ingredient=>{
-     const li=document.createElement('li');li.textContent=ingredient+(known.has(normaliseRecipeName(ingredient))?' ✓':' · te falta');ingList.appendChild(li);
-   });
-   const stepTitle=document.createElement('strong');stepTitle.textContent='Preparación';
-   const steps=document.createElement('ol');recipe.steps.forEach(step=>{const li=document.createElement('li');li.textContent=step;steps.appendChild(li);});
-   body.append(ingTitle,ingList,stepTitle,steps);
-   if(missing.length){
-     const add=document.createElement('button');add.type='button';add.className='recipe-add-missing';add.textContent='Añadir ingredientes que faltan a Mi lista';
-     add.onclick=()=>{missing.forEach(name=>addItem(name,'Lidl'));alert('He añadido '+missing.length+' ingredientes a tu lista de Lidl.');};
-     body.appendChild(add);
-   }else{const ready=document.createElement('p');ready.className='recipe-ready';ready.textContent='¡Tienes todos los ingredientes de esta receta en tu lista!';body.appendChild(ready);}
-   details.appendChild(body);card.appendChild(details);host.appendChild(card);
+ if(weekNote)weekNote.textContent='Mostrando '+recipes.length+' de 10 recetas · selección renovada cada semana';
+ recipes.forEach((recipe,index)=>{
+   try{
+     const matches=recipe.ingredients.filter(i=>known.has(normaliseRecipeName(i)));
+     const missing=recipe.ingredients.filter(i=>!known.has(normaliseRecipeName(i)));
+     const card=document.createElement('article');card.className='recipe-card';
+     const details=document.createElement('details');
+     const summary=document.createElement('summary');
+     const heading=document.createElement('strong');heading.textContent=(index+1)+'. '+recipe.name;
+     const meta=document.createElement('span');meta.className='recipe-meta';meta.textContent='⏱ '+recipe.time+' · '+recipe.serves+' personas';
+     const status=document.createElement('span');status.className='recipe-match';status.textContent=matches.length+' de '+recipe.ingredients.length+' ingredientes en tu lista';
+     summary.append(heading,meta,status);details.appendChild(summary);
+     const body=document.createElement('div');body.className='recipe-detail';
+     const ingTitle=document.createElement('strong');ingTitle.textContent='Ingredientes';
+     const ingList=document.createElement('ul');
+     recipe.ingredients.forEach(ingredient=>{
+       const li=document.createElement('li');li.textContent=ingredient+(known.has(normaliseRecipeName(ingredient))?' ✓':' · te falta');ingList.appendChild(li);
+     });
+     const stepTitle=document.createElement('strong');stepTitle.textContent='Preparación';
+     const steps=document.createElement('ol');recipe.steps.forEach(step=>{const li=document.createElement('li');li.textContent=step;steps.appendChild(li);});
+     body.append(ingTitle,ingList,stepTitle,steps);
+     if(missing.length){
+       const add=document.createElement('button');add.type='button';add.className='recipe-add-missing';add.textContent='Añadir ingredientes que faltan a Mi lista';
+       add.onclick=()=>{missing.forEach(name=>addItem(name,'Lidl'));alert('He añadido '+missing.length+' ingredientes a tu lista de Lidl.');};
+       body.appendChild(add);
+     }else{const ready=document.createElement('p');ready.className='recipe-ready';ready.textContent='¡Tienes todos los ingredientes de esta receta en tu lista!';body.appendChild(ready);}
+     details.appendChild(body);card.appendChild(details);host.appendChild(card);
+   }catch(error){console.error('No se pudo mostrar la receta:',recipe.name,error);}
  });
 }
 function normaliseRecipeName(value){
