@@ -149,22 +149,37 @@ categoryNames.forEach(category=>{
 });
 $('catalogCount').textContent=shown.length+' productos mostrados, agrupados por categoría ('+initialCatalog.length+' en total).'+(window.catalogSourceNote?' '+window.catalogSourceNote:'');
 $('items').innerHTML='';
-const itemCategories=[...new Set(state.items.map(it=>(initialCatalog.find(p=>p.name.toLowerCase()===it.name.toLowerCase())||{}).category||'Otros productos'))].sort((a,b)=>a.localeCompare(b,'es',{sensitivity:'base'}));
-itemCategories.forEach(category=>{
-  const section=document.createElement('section');
-  section.className='item-category';
-  const heading=document.createElement('h3');
-  heading.textContent=category;
-  section.appendChild(heading);
-  state.items.filter(it=>((initialCatalog.find(p=>p.name.toLowerCase()===it.name.toLowerCase())||{}).category||'Otros productos')===category).sort((a,b)=>a.name.localeCompare(b.name,'es',{sensitivity:'base',numeric:true})).forEach(it=>{
-    let row=document.createElement('div');row.className='item'+(it.done?' done':'');
-    let check=document.createElement('input');check.type='checkbox';check.checked=it.done;check.onchange=()=>{it.done=check.checked;save();};
-    let nm=document.createElement('span');nm.className='name';nm.textContent=it.name+' × '+it.qty+' · '+it.shop;
-    let edit=document.createElement('button');edit.className='small';edit.textContent='Editar';edit.onclick=()=>{let v=prompt('Nombre del producto',it.name);if(v!==null&&v.trim())it.name=v.trim();let q=prompt('Cantidad',it.qty);if(q!==null&&Number(q)>0)it.qty=Number(q);save();};
-    let del=document.createElement('button');del.className='small';del.textContent='Borrar';del.onclick=()=>{state.items=state.items.filter(x=>x.id!==it.id);save();};
-    row.append(check,nm,edit,del);section.appendChild(row);
+['Lidl','Mercadona'].forEach(shop=>{
+  const shopItems=state.items.filter(it=>it.shop==='Ambos'||it.shop===shop);
+  const shopSection=document.createElement('section');
+  shopSection.className='shop-list-section shop-list-'+shop.toLowerCase();
+  const shopHeading=document.createElement('h3');
+  shopHeading.className='shop-list-heading';
+  shopHeading.textContent='🛒 Lista '+shop+' ('+shopItems.length+')';
+  shopSection.appendChild(shopHeading);
+  if(!shopItems.length){
+    const empty=document.createElement('p');empty.className='shop-list-empty';
+    empty.textContent='Todavía no tienes productos para '+shop+'.';
+    shopSection.appendChild(empty);
+  }
+  const itemCategories=[...new Set(shopItems.map(it=>(initialCatalog.find(p=>p.name.toLowerCase()===it.name.toLowerCase())||{}).category||'Otros productos'))].sort((a,b)=>a.localeCompare(b,'es',{sensitivity:'base'}));
+  itemCategories.forEach(category=>{
+    const section=document.createElement('section');
+    section.className='item-category';
+    const heading=document.createElement('h4');
+    heading.textContent=category;
+    section.appendChild(heading);
+    shopItems.filter(it=>((initialCatalog.find(p=>p.name.toLowerCase()===it.name.toLowerCase())||{}).category||'Otros productos')===category).sort((a,b)=>a.name.localeCompare(b.name,'es',{sensitivity:'base',numeric:true})).forEach(it=>{
+      let row=document.createElement('div');row.className='item'+(it.done?' done':'');
+      let check=document.createElement('input');check.type='checkbox';check.checked=it.done;check.onchange=()=>{it.done=check.checked;save();};
+      let nm=document.createElement('span');nm.className='name';nm.textContent=it.name+' × '+it.qty+(it.shop==='Ambos'?' · Ambos':'');
+      let edit=document.createElement('button');edit.className='small';edit.textContent='Editar';edit.onclick=()=>{let v=prompt('Nombre del producto',it.name);if(v!==null&&v.trim())it.name=v.trim();let q=prompt('Cantidad',it.qty);if(q!==null&&Number(q)>0)it.qty=Number(q);let tienda=prompt('Tienda: escribe Lidl, Mercadona o Ambos',it.shop);if(tienda!==null){tienda=tienda.trim().toLowerCase();if(tienda==='lidl')it.shop='Lidl';else if(tienda==='mercadona')it.shop='Mercadona';else if(tienda==='ambos')it.shop='Ambos';}save();};
+      let del=document.createElement('button');del.className='small';del.textContent='Borrar';del.onclick=()=>{state.items=state.items.filter(x=>x.id!==it.id);save();};
+      row.append(check,nm,edit,del);section.appendChild(row);
+    });
+    shopSection.appendChild(section);
   });
-  $('items').appendChild(section);
+  $('items').appendChild(shopSection);
 });
 const pending=state.items.filter(x=>!x.done);let sums={Lidl:0,Mercadona:0},known={Lidl:0,Mercadona:0};
 pending.forEach(it=>{['Lidl','Mercadona'].forEach(shop=>{if(it.shop==='Ambos'||it.shop===shop){let p=state.prices[it.name]||{};if(p[shop]!==undefined&&p[shop]!==''&&Number.isFinite(Number(p[shop]))){sums[shop]+=Number(p[shop])*it.qty;known[shop]++;}}});});
