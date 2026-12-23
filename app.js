@@ -561,18 +561,21 @@ document.querySelectorAll('#catalog .catalog-category').forEach(section => {
 
         // Buscador instantáneo limitado a los productos de esta categoría.
         const categorySearch = document.createElement('input');
-        categorySearch.type = 'search';
+        categorySearch.type = 'text';
         categorySearch.className = 'category-product-search';
         categorySearch.placeholder = 'Busca por nombre o unas letras (ej. agu)';
         categorySearch.setAttribute('aria-label', 'Buscar productos de ' + category);
         categorySearch.autocomplete = 'off';
+        categorySearch.spellcheck = false;
+        categorySearch.style.cssText = 'display:block!important;box-sizing:border-box!important;width:100%!important;min-height:52px!important;margin:0 0 8px!important;padding:14px 16px!important;border:2px solid #b8d3b0!important;border-radius:12px!important;background:#fff!important;color:#222!important;font-size:17px!important;';
 
         const searchInfo = document.createElement('p');
         searchInfo.className = 'category-search-info';
         searchInfo.setAttribute('aria-live', 'polite');
+        searchInfo.style.cssText = 'display:block!important;margin:0 0 12px!important;color:#42613d!important;font-size:14px!important;';
 
         const normalizeSearch = value => String(value || '').toLocaleLowerCase('es')
-          .normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').trim();
+          .normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
 
         const filterCategoryProducts = () => {
           const query = normalizeSearch(categorySearch.value);
@@ -604,10 +607,12 @@ document.querySelectorAll('#catalog .catalog-category').forEach(section => {
 
         page.appendChild(back);
         page.appendChild(pageTitle);
-        page.appendChild(categorySearch);
-        page.appendChild(searchInfo);
         page.appendChild(currentProducts);
         document.body.appendChild(page);
+        // Insertarlos directamente antes de la lista para que siempre queden visibles.
+        page.insertBefore(searchInfo, currentProducts);
+        page.insertBefore(categorySearch, searchInfo);
+        categorySearch.focus({ preventScroll: true });
       };
     });
 
