@@ -86,16 +86,23 @@ export default {
         qty: Math.max(1, Math.min(99, Number(item && item.qty) || 1))
       })).filter(item => item.name);
       if (!cleanItems.length) return json({ error: "No se encontraron productos válidos en Mi lista." }, 400, origin);
-      const schema = { comidas: [{ name: "nombre", time: "30 min", serves: 2, ingredients: ["ingrediente"], steps: ["paso"] }], cenas: [{ name: "nombre", time: "20 min", serves: 2, ingredients: ["ingrediente"], steps: ["paso"] }] };
+      const mode = String(body.mode || "list");
+      const single = mode === "single";
+      const family = mode === "family" || body.recipeMode === "family";
+      const mealType = body.mealType === "cena" ? "cena" : "comida";
+      const schema = single ? { recipe: { name: "nombre", time: "40 min", serves: 5, ingredients: ["cantidad e ingrediente"], steps: ["paso detallado"] } } : { comidas: [{ name: "nombre", time: "40 min", serves: 5, ingredients: ["cantidad e ingrediente"], steps: ["paso detallado"] }], cenas: [{ name: "nombre", time: "30 min", serves: 5, ingredients: ["cantidad e ingrediente"], steps: ["paso detallado"] }] };
       const prompt = [
-        "Eres un cocinero práctico especializado en cocina casera española, económica y variada.",
-        "Crea exactamente 10 recetas DIFERENTES para comidas y 10 para cenas usando como base principal los productos de esta lista de compra.",
-        "Aprovecha tantos productos de la lista como sea razonable. Puedes añadir ingredientes básicos económicos que falten, pero deben aparecer en ingredients para que la aplicación los marque como faltantes.",
-        "No inventes que un ingrediente está en la lista si no aparece. No repitas recetas ni cambies solo el nombre.",
-        "Las recetas deben ser realistas, variadas, con cantidades para 2 personas, tiempos razonables e instrucciones claras y seguras.",
-        "Devuelve SOLO un objeto JSON válido con esta estructura: " + JSON.stringify(schema) + ". Cada lista debe tener exactamente 10 recetas.",
-        "Productos pendientes de la lista de compra: " + JSON.stringify(cleanItems)
-      ].join("\n");
+        "Eres un cocinero experto en cocina casera española, económica, saludable y variada.",
+        single ? "Genera UNA receta nueva para sustituir la receta indicada. No repitas el plato ni hagas una variación superficial." : "Genera exactamente 10 recetas diferentes para comidas y 10 para cenas.",
+        family ? "Es un recetario familiar variado: reparte guisos, verduras, carnes, pescados, arroces, pastas, legumbres y platos al horno." : "Prioriza aprovechar los productos de la lista y mantén variedad real: guisos, verduras, carnes, pescados, arroces, pastas, legumbres y platos al horno.",
+        "Todas las cantidades deben ser para EXACTAMENTE 5 personas. Especifica cantidades y unidades en cada ingrediente.",
+        "Incluye tiempo razonable, ingredientes completos y pasos claros, ordenados y seguros.",
+        "Incluye los ingredientes que falten para que la aplicación pueda señalarlos como pendientes de compra.",
+        "No repitas recetas. Responde solo con JSON válido, sin Markdown.",
+        single ? "Tipo de plato: " + mealType + ". Receta que debes evitar: " + String(body.avoid || "").slice(0,120) : "",
+        "Productos de la lista de compra: " + JSON.stringify(cleanItems),
+        "Estructura JSON exacta: " + JSON.stringify(schema)
+      ].filter(Boolean).join("\\n");
       try {
         const generated = await env.AI.run("@cf/meta/llama-3.1-8b-instruct", {
           messages: [
@@ -105,19 +112,15 @@ export default {
           max_tokens: 7000,
           temperature: 0.8
         });
-        const output = String(generated && generated.response || "").trim();
+        const output = String(generated && generated.response || "").trim().replace(/^\x60{3}(?:json)?\s*/i, "").replace(/\s*\x60{3}$/, "");
         const parsed = JSON.parse(output);
-        if (!Array.isArray(parsed.comidas) || !Array.isArray(parsed.cenas) || parsed.comidas.length < 10 || parsed.cenas.length < 10) {
-          return json({ error: "La IA no ha devuelto las 20 recetas completas. Pulsa actualizar para intentarlo otra vez." }, 502, origin);
+        const cleanRecipe = recipe => ({ name: String(recipe && recipe.name || "Receta"), time: String(recipe && recipe.time || "40 min"), serves: 5, ingredients: Array.isArray(recipe && recipe.ingredients) ? recipe.ingredients.map(String).slice(0,30) : [], steps: Array.isArray(recipe && recipe.steps) ? recipe.steps.map(String).slice(0,15) : [] });
+        if (single) {
+          if (!parsed.recipe || !Array.isArray(parsed.recipe.ingredients) || !Array.isArray(parsed.recipe.steps)) return json({ error: "La IA no ha devuelto una receta completa." }, 502, origin);
+          return json({ recipe: cleanRecipe(parsed.recipe) }, 200, origin);
         }
-        const valid = list => list.slice(0, 10).map(recipe => ({
-          name: String(recipe.name || "Receta"),
-          time: String(recipe.time || "30 min"),
-          serves: 2,
-          ingredients: Array.isArray(recipe.ingredients) ? recipe.ingredients.map(String).slice(0, 20) : [],
-          steps: Array.isArray(recipe.steps) ? recipe.steps.map(String).slice(0, 10) : []
-        }));
-        return json({ comidas: valid(parsed.comidas), cenas: valid(parsed.cenas) }, 200, origin);
+        if (!Array.isArray(parsed.comidas) || !Array.isArray(parsed.cenas) || parsed.comidas.length < 10 || parsed.cenas.length < 10) return json({ error: "La IA no ha devuelto las 20 recetas completas. Pulsa actualizar para intentarlo otra vez." }, 502, origin);
+        return json({ comidas: parsed.comidas.slice(0,10).map(cleanRecipe), cenas: parsed.cenas.slice(0,10).map(cleanRecipe) }, 200, origin);
       } catch (error) {
         return json({ error: "No se pudieron generar las recetas. " + String(error && error.message || "").slice(0, 180) }, 502, origin);
       }
