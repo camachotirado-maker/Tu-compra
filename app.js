@@ -238,7 +238,7 @@ function makeListPdf() {
   });
   objects[catalogId-1]='<< /Type /Catalog /Pages '+pagesId+' 0 R >>';
   objects[pagesId-1]='<< /Type /Pages /Kids ['+pageIds.map(id=>id+' 0 R').join(' ')+'] /Count '+pageIds.length+' >>';
-  let pdf='%PDF-1.4\n%âãÏÓ\n',offsets=[0];
+  let pdf='%PDF-1.4\n',offsets=[0];
   objects.forEach((obj,index)=>{offsets.push(pdf.length);pdf+=(index+1)+' 0 obj\n'+obj+'\nendobj\n';});
   const xref=pdf.length;pdf+='xref\n0 '+(objects.length+1)+'\n0000000000 65535 f \n';
   offsets.slice(1).forEach(off=>pdf+=String(off).padStart(10,'0')+' 00000 n \n');
