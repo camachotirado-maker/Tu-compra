@@ -80,12 +80,12 @@ export default {
       let body;
       try { body = await request.json(); } catch { return json({ error: "La lista enviada no es válida." }, 400, origin); }
       const items = Array.isArray(body && body.items) ? body.items : [];
-      if (!items.length || items.length > 100) return json({ error: "Añade entre 1 y 100 productos pendientes a Mi lista." }, 400, origin);
+      if ((!items.length && body.mode !== "family" && !(body.mode === "single" && body.recipeMode === "family")) || items.length > 100) return json({ error: "Añade entre 1 y 100 productos pendientes a Mi lista." }, 400, origin);
       const cleanItems = items.map(item => ({
         name: String(item && item.name || "").trim().slice(0, 100),
         qty: Math.max(1, Math.min(99, Number(item && item.qty) || 1))
       })).filter(item => item.name);
-      if (!cleanItems.length) return json({ error: "No se encontraron productos válidos en Mi lista." }, 400, origin);
+      if (!cleanItems.length && body.mode !== "family" && !(body.mode === "single" && body.recipeMode === "family")) return json({ error: "No se encontraron productos válidos en Mi lista." }, 400, origin);
       const mode = String(body.mode || "list");
       const single = mode === "single";
       const family = mode === "family" || body.recipeMode === "family";
