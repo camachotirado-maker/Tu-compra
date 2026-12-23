@@ -171,53 +171,94 @@ pending.forEach(it=>{['Lidl','Mercadona'].forEach(shop=>{if(it.shop==='Ambos'||i
 $('summary').innerHTML='<div class="totals">Pendientes: '+pending.length+'<br>Lidl: '+sums.Lidl.toFixed(2)+' € ('+known.Lidl+' precios introducidos)<br>Mercadona: '+sums.Mercadona.toFixed(2)+' € ('+known.Mercadona+' precios introducidos)</div>';
 $('prices').innerHTML='';let names=[...new Set(state.items.map(x=>x.name))];if(!names.length) $('prices').textContent='Añade productos a tu lista para introducir sus precios.';names.forEach(name=>{let p=state.prices[name]||{};let row=document.createElement('div');row.className='price-row';let strong=document.createElement('strong');strong.textContent=name;row.appendChild(strong);['Lidl','Mercadona'].forEach(shop=>{let inp=document.createElement('input');inp.type='number';inp.min='0';inp.step='0.01';inp.placeholder=shop+' €';inp.setAttribute('aria-label',shop+' precio de '+name);inp.value=p[shop]??'';inp.onchange=()=>{state.prices[name]=state.prices[name]||{};state.prices[name][shop]=inp.value;localStorage.setItem(KEY,JSON.stringify(state));render();};row.appendChild(inp);});$('prices').appendChild(row);});
 }
-$('saveImageList').onclick=async()=>{
-  const pending=state.items.filter(it=>!it.done);
-  if(!pending.length){alert('Tu lista no tiene productos pendientes para guardar.');return;}
-  const sorted=pending.slice().sort((x,y)=>x.name.localeCompare(y.name,'es',{sensitivity:'base'}));
+
+// Crear y compartir archivos desde el propio móvil. Si Web Share no admite archivos,
+// se ofrece la descarga como alternativa.
+function downloadListFile(blob, filename) {
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement('a');
+  link.href=url;link.download=filename;
+  document.body.appendChild(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),5000);
+}
+async function shareOrDownloadListFile(blob, filename, description) {
+  const file=new File([blob],filename,{type:blob.type});
+  try {
+    if(navigator.share && navigator.canShare && navigator.canShare({files:[file]})) {
+      await navigator.share({files:[file],title:'Mi lista de la compra',text:description});
+      return;
+    }
+  } catch(error) {
+    if(error && error.name==='AbortError') return;
+  }
+  alert('Este navegador no permite compartir el archivo directamente. Se descargará para que puedas adjuntarlo.');
+  downloadListFile(blob,filename);
+}
+function getPendingList() {
+  return state.items.filter(it=>!it.done).slice().sort((a,b)=>a.name.localeCompare(b.name,'es',{sensitivity:'base'}));
+}
+function makeListImage() {
+  const sorted=getPendingList();
+  if(!sorted.length) return null;
   const esc=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[ch]));
-  const width=1100, rowHeight=76, top=210, height=top+sorted.length*rowHeight+70;
-  const rows=sorted.map((it,index)=>{
-    const y=top+index*rowHeight;
-    return '<rect x="45" y="'+y+'" width="1010" height="'+rowHeight+'" rx="12" fill="'+(index%2?'#f4f8f5':'#ffffff')+'"/><text x="75" y="'+(y+48)+'" font-family="Arial,sans-serif" font-size="29" fill="#222">'+esc(it.name)+'</text><text x="790" y="'+(y+48)+'" text-anchor="middle" font-family="Arial,sans-serif" font-size="27" fill="#245d37">'+esc(it.qty)+'</text><text x="1005" y="'+(y+48)+'" text-anchor="end" font-family="Arial,sans-serif" font-size="25" fill="#444">'+esc(it.shop)+'</text>';
-  }).join('');
+  const width=1100,rowHeight=76,top=210,height=top+sorted.length*rowHeight+70;
+  const rows=sorted.map((it,index)=>{const y=top+index*rowHeight;return '<rect x="45" y="'+y+'" width="1010" height="'+rowHeight+'" rx="12" fill="'+(index%2?'#f4f8f5':'#ffffff')+'"/><text x="75" y="'+(y+48)+'" font-family="Arial,sans-serif" font-size="29" fill="#222">'+esc(it.name)+'</text><text x="790" y="'+(y+48)+'" text-anchor="middle" font-family="Arial,sans-serif" font-size="27" fill="#245d37">'+esc(it.qty)+'</text><text x="1005" y="'+(y+48)+'" text-anchor="end" font-family="Arial,sans-serif" font-size="25" fill="#444">'+esc(it.shop)+'</text>';}).join('');
   const date=new Date().toLocaleDateString('es-ES');
-  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'" viewBox="0 0 '+width+' '+height+'"><rect width="100%" height="100%" fill="#ffffff"/><text x="55" y="85" font-family="Arial,sans-serif" font-size="48" font-weight="bold" fill="#287a45">Mi lista de la compra</text><text x="58" y="135" font-family="Arial,sans-serif" font-size="25" fill="#666">'+esc(date)+' · '+sorted.length+' productos pendientes</text><rect x="45" y="165" width="1010" height="45" rx="8" fill="#eaf3ec"/><text x="75" y="196" font-family="Arial,sans-serif" font-size="21" font-weight="bold" fill="#245d37">PRODUCTO</text><text x="790" y="196" text-anchor="middle" font-family="Arial,sans-serif" font-size="21" font-weight="bold" fill="#245d37">CANT.</text><text x="1005" y="196" text-anchor="end" font-family="Arial,sans-serif" font-size="21" font-weight="bold" fill="#245d37">TIENDA</text>'+rows+'<text x="55" y="'+(height-22)+'" font-family="Arial,sans-serif" font-size="17" fill="#888">Tu-compra</text></svg>';
-  try{
-    const blob=new Blob([svg],{type:'image/svg+xml;charset=utf-8'});
-    const url=URL.createObjectURL(blob);
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'" viewBox="0 0 '+width+' '+height+'"><rect width="100%" height="100%" fill="#fff"/><text x="55" y="85" font-family="Arial,sans-serif" font-size="48" font-weight="bold" fill="#287a45">Mi lista de la compra</text><text x="58" y="135" font-family="Arial,sans-serif" font-size="25" fill="#666">'+esc(date)+' · '+sorted.length+' productos pendientes</text><rect x="45" y="165" width="1010" height="45" rx="8" fill="#eaf3ec"/><text x="75" y="196" font-family="Arial,sans-serif" font-size="21" font-weight="bold" fill="#245d37">PRODUCTO</text><text x="790" y="196" text-anchor="middle" font-family="Arial,sans-serif" font-size="21" font-weight="bold" fill="#245d37">CANT.</text><text x="1005" y="196" text-anchor="end" font-family="Arial,sans-serif" font-size="21" font-weight="bold" fill="#245d37">TIENDA</text>'+rows+'<text x="55" y="'+(height-22)+'" font-family="Arial,sans-serif" font-size="17" fill="#888">Tu-compra</text></svg>';
+  return new Promise((resolve,reject)=>{
+    const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml;charset=utf-8'}));
     const img=new Image();
-    img.onload=()=>{
-      try{
-        const canvas=document.createElement('canvas');
-        canvas.width=width*2;canvas.height=height*2;
-        const ctx=canvas.getContext('2d');
-        ctx.scale(2,2);ctx.drawImage(img,0,0,width,height);
-        canvas.toBlob(png=>{
-          if(!png){alert('No se pudo crear la imagen.');return;}
-          const link=document.createElement('a');
-          const imageUrl=URL.createObjectURL(png);
-          link.href=imageUrl;link.download='lista-de-la-compra.png';
-          document.body.appendChild(link);link.click();link.remove();
-          setTimeout(()=>URL.revokeObjectURL(imageUrl),2000);
-        },'image/png');
-      }catch(error){alert('No se pudo preparar la imagen en este dispositivo.');}
-      URL.revokeObjectURL(url);
-    };
-    img.onerror=()=>{URL.revokeObjectURL(url);alert('No se pudo crear la imagen.');};
+    img.onload=()=>{try{const canvas=document.createElement('canvas');canvas.width=width*2;canvas.height=height*2;const ctx=canvas.getContext('2d');ctx.scale(2,2);ctx.drawImage(img,0,0,width,height);canvas.toBlob(blob=>{URL.revokeObjectURL(url);blob?resolve(blob):reject(new Error('No se pudo crear el PNG.'));},'image/png');}catch(e){URL.revokeObjectURL(url);reject(e);}};
+    img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('No se pudo crear la imagen.'));};
     img.src=url;
-  }catch(error){alert('No se pudo crear la imagen en este dispositivo.');}
-};
+  });
+}
+// PDF sencillo generado localmente: no necesita instalar nada ni conectarse a internet.
+function makeListPdf() {
+  const sorted=getPendingList();
+  if(!sorted.length) return null;
+  const enc=s=>Array.from(String(s),ch=>{const c=ch.codePointAt(0);return c<=255?c:63;}).map(c=>c.toString(16).padStart(2,'0')).join('').toUpperCase();
+  const esc=s=>String(s).replace(/[\\()]/g,'\\$&');
+  const pages=[];
+  for(let i=0;i<sorted.length;i+=24) pages.push(sorted.slice(i,i+24));
+  const objects=[];
+  const add=obj=>(objects.push(obj),objects.length);
+  const catalogId=add('');
+  const pagesId=add('');
+  const fontId=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+  const pageIds=[];
+  pages.forEach((items,pageIndex)=>{
+    const commands=['BT','/F1 18 Tf','0.16 0.42 0.25 rg','50 790 Td','<'+enc('Mi lista de la compra')+'> Tj','0 -25 Td','/F1 10 Tf','0.35 0.35 0.35 rg','<'+enc(new Date().toLocaleDateString('es-ES')+' · '+sorted.length+' productos pendientes')+'> Tj','0 -30 Td','/F1 11 Tf','0 0 0 rg'];
+    items.forEach((it,j)=>{if(j)commands.push('0 -27 Td');commands.push('<'+enc((iLabel(i+j+1))+'. '+it.name+'   ·   '+it.qty+'   ·   '+it.shop)+'> Tj');});
+    commands.push('ET');
+    const stream=commands.join('\n');
+    const contentId=add('<< /Length '+stream.length+' >>\nstream\n'+stream+'\nendstream');
+    const pageId=add('<< /Type /Page /Parent '+pagesId+' 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 '+fontId+' 0 R >> >> /Contents '+contentId+' 0 R >>');
+    pageIds.push(pageId);
+  });
+  objects[catalogId-1]='<< /Type /Catalog /Pages '+pagesId+' 0 R >>';
+  objects[pagesId-1]='<< /Type /Pages /Kids ['+pageIds.map(id=>id+' 0 R').join(' ')+'] /Count '+pageIds.length+' >>';
+  let pdf='%PDF-1.4\n%âãÏÓ\n',offsets=[0];
+  objects.forEach((obj,index)=>{offsets.push(pdf.length);pdf+=(index+1)+' 0 obj\n'+obj+'\nendobj\n';});
+  const xref=pdf.length;pdf+='xref\n0 '+(objects.length+1)+'\n0000000000 65535 f \n';
+  offsets.slice(1).forEach(off=>pdf+=String(off).padStart(10,'0')+' 00000 n \n');
+  pdf+='trailer\n<< /Size '+(objects.length+1)+' /Root '+catalogId+' 0 R >>\nstartxref\n'+xref+'\n%%EOF';
+  return new Blob([pdf],{type:'application/pdf'});
+}
+function iLabel(n){return String(n);}
+$('shareImageList').onclick=async()=>{try{const blob=await makeListImage();if(!blob){alert('Tu lista no tiene productos pendientes.');return;}await shareOrDownloadListFile(blob,'lista-de-la-compra.png','Lista de la compra en imagen');}catch(e){alert('No se pudo preparar la imagen en este dispositivo.');}};
+$('downloadImageList').onclick=async()=>{try{const blob=await makeListImage();if(!blob){alert('Tu lista no tiene productos pendientes.');return;}downloadListFile(blob,'lista-de-la-compra.png');}catch(e){alert('No se pudo preparar la imagen en este dispositivo.');}};
+$('sharePdfList').onclick=async()=>{const blob=makeListPdf();if(!blob){alert('Tu lista no tiene productos pendientes.');return;}await shareOrDownloadListFile(blob,'lista-de-la-compra.pdf','Lista de la compra en PDF');};
+$('downloadPdfList').onclick=()=>{const blob=makeListPdf();if(!blob){alert('Tu lista no tiene productos pendientes.');return;}downloadListFile(blob,'lista-de-la-compra.pdf');};
 $('printList').onclick=()=>{
-  const pending=state.items.filter(it=>!it.done);
-  if(!pending.length){alert('Tu lista no tiene productos pendientes para guardar.');return;}
+  const pending=getPendingList();
+  if(!pending.length){alert('Tu lista no tiene productos pendientes para imprimir.');return;}
   const printWindow=window.open('','_blank');
-  if(!printWindow){alert('Permite las ventanas emergentes para preparar el PDF.');return;}
+  if(!printWindow){alert('Permite las ventanas emergentes para preparar la impresión.');return;}
   const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-  const rows=pending.slice().sort((x,y)=>x.name.localeCompare(y.name,'es',{sensitivity:'base'})).map(it=>'<tr><td>'+escapeHtml(it.name)+'</td><td class="qty">'+escapeHtml(it.qty)+'</td><td>'+escapeHtml(it.shop)+'</td></tr>').join('');
-  const today=new Date().toLocaleDateString('es-ES');
+  const rows=pending.map(it=>'<tr><td>'+escapeHtml(it.name)+'</td><td class="qty">'+escapeHtml(it.qty)+'</td><td>'+escapeHtml(it.shop)+'</td></tr>').join('');
   printWindow.document.open();
-  printWindow.document.write('<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mi lista de la compra</title><style>body{font-family:Arial,sans-serif;color:#222;margin:28px}h1{color:#287a45;margin-bottom:4px}.date{color:#666;margin:0 0 22px}table{width:100%;border-collapse:collapse}th,td{padding:11px 9px;border-bottom:1px solid #ddd;text-align:left}th{background:#edf5ef;color:#245d37}.qty{width:70px;text-align:center}td:last-child,th:last-child{width:115px}@media print{body{margin:15mm}}</style></head><body><h1>Mi lista de la compra</h1><p class="date">'+today+' · '+pending.length+' productos pendientes</p><table><thead><tr><th>Producto</th><th>Cantidad</th><th>Tienda</th></tr></thead><tbody>'+rows+'</tbody></table><script>window.onload=()=>setTimeout(()=>window.print(),300);<\/script></body></html>');
+  printWindow.document.write('<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Mi lista de la compra</title><style>body{font-family:Arial,sans-serif;color:#222;margin:28px}h1{color:#287a45;margin-bottom:4px}.date{color:#666;margin:0 0 22px}table{width:100%;border-collapse:collapse}th,td{padding:11px 9px;border-bottom:1px solid #ddd;text-align:left}th{background:#edf5ef;color:#245d37}.qty{width:70px;text-align:center}@media print{body{margin:15mm}}</style></head><body><h1>Mi lista de la compra</h1><p class="date">'+new Date().toLocaleDateString('es-ES')+' · '+pending.length+' productos pendientes</p><table><thead><tr><th>Producto</th><th>Cantidad</th><th>Tienda</th></tr></thead><tbody>'+rows+'</tbody></table><script>window.onload=()=>setTimeout(()=>window.print(),300);<\/script></body></html>');
   printWindow.document.close();
 };
 $('export').onclick=()=>{let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='copia-tu-compra.json';a.click();URL.revokeObjectURL(a.href);};
