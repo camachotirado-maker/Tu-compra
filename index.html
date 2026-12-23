@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#287a45"><link rel="manifest" href="manifest.webmanifest"><title>Tu Compra ampliada</title><link rel="stylesheet" href="styles.css?v=25"></head>
+<meta name="theme-color" content="#287a45"><link rel="manifest" href="manifest.webmanifest"><title>Tu Compra ampliada</title><link rel="stylesheet" href="styles.css?v=26"></head>
 <body><header><h1>Tu Compra</h1><p>Organiza tu lista y compara Lidl y Mercadona</p></header>
 <main>
 <nav id="homeMenu" class="home-menu" aria-label="Menú principal">
@@ -39,7 +39,7 @@
 </div>
 <button id="printList" type="button" hidden aria-hidden="true">Imprimir lista PDF</button><div id="summary"></div><div id="items"></div></section>
 </section>
-<section id="page-recipes" class="app-page" hidden><button class="page-back" type="button" data-go-home>← Inicio</button><section class="panel"><h2>Recetas con tu compra</h2><p class="hint">Te proponemos recetas según los productos de tu catálogo de Productos habituales. Cada viernes se renueva la selección y aparecen primero las recetas que mejor encajan.</p><p id="recipeWeekNote" class="recipe-week-note">10 ideas nuevas cada semana</p><div class="recipe-tabs"><button type="button" data-recipe-type="comida" class="active">🍽️ Comidas</button><button type="button" data-recipe-type="cena">🌙 Cenas</button></div><div id="recipeResults" class="recipe-results"></div></section></section>
+<section id="page-recipes" class="app-page" hidden><button class="page-back" type="button" data-go-home>← Inicio</button><section class="panel"><h2>Recetas con tu compra</h2><p class="hint">Genera recetas nuevas a partir de los productos pendientes de «Mi lista». Cuando tengas la compra preparada, pulsa actualizar; puedes hacerlo cada viernes o cuando cambie tu lista.</p><p id="recipeWeekNote" class="recipe-week-note">Prepara tu lista y pulsa actualizar para crear 10 comidas y 10 cenas.</p><button id="refreshRecipes" class="recipe-refresh" type="button">↻ Actualizar recetas</button><div class="recipe-tabs"><button type="button" data-recipe-type="comida" class="active">🍽️ Comidas</button><button type="button" data-recipe-type="cena">🌙 Cenas</button></div><div id="recipeResults" class="recipe-results"></div></section></section>
 <section id="page-prices" class="app-page" hidden><button class="page-back" type="button" data-go-home>← Inicio</button>
 <section class="panel"><h2>Comparar precios</h2><p class="hint">Introduce los precios que veas en cada tienda. No vienen precargados porque cambian según la fecha y la tienda.</p><div id="prices"></div></section>
 </section>
@@ -47,7 +47,7 @@
 <section class="panel"><h2>Copia de seguridad</h2><button id="export">Exportar copia</button><label class="file"><strong>Importar copia</strong><input id="import" type="file" accept="application/json"></label></section>
 </section>
 </main><footer>Los precios son orientativos solo cuando los introduces tú. Los productos y la lista se guardan en este móvil.</footer>
-<script src="app.js?v=49"></script><script>
+<script src="app.js?v=50"></script><script>
 (() => {
  const menu=document.getElementById('homeMenu');
  const pages=[...document.querySelectorAll('.app-page')];
