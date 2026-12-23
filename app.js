@@ -171,6 +171,43 @@ pending.forEach(it=>{['Lidl','Mercadona'].forEach(shop=>{if(it.shop==='Ambos'||i
 $('summary').innerHTML='<div class="totals">Pendientes: '+pending.length+'<br>Lidl: '+sums.Lidl.toFixed(2)+' € ('+known.Lidl+' precios introducidos)<br>Mercadona: '+sums.Mercadona.toFixed(2)+' € ('+known.Mercadona+' precios introducidos)</div>';
 $('prices').innerHTML='';let names=[...new Set(state.items.map(x=>x.name))];if(!names.length) $('prices').textContent='Añade productos a tu lista para introducir sus precios.';names.forEach(name=>{let p=state.prices[name]||{};let row=document.createElement('div');row.className='price-row';let strong=document.createElement('strong');strong.textContent=name;row.appendChild(strong);['Lidl','Mercadona'].forEach(shop=>{let inp=document.createElement('input');inp.type='number';inp.min='0';inp.step='0.01';inp.placeholder=shop+' €';inp.setAttribute('aria-label',shop+' precio de '+name);inp.value=p[shop]??'';inp.onchange=()=>{state.prices[name]=state.prices[name]||{};state.prices[name][shop]=inp.value;localStorage.setItem(KEY,JSON.stringify(state));render();};row.appendChild(inp);});$('prices').appendChild(row);});
 }
+$('saveImageList').onclick=async()=>{
+  const pending=state.items.filter(it=>!it.done);
+  if(!pending.length){alert('Tu lista no tiene productos pendientes para guardar.');return;}
+  const sorted=pending.slice().sort((x,y)=>x.name.localeCompare(y.name,'es',{sensitivity:'base'}));
+  const esc=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[ch]));
+  const width=1100, rowHeight=76, top=210, height=top+sorted.length*rowHeight+70;
+  const rows=sorted.map((it,index)=>{
+    const y=top+index*rowHeight;
+    return '<rect x="45" y="'+y+'" width="1010" height="'+rowHeight+'" rx="12" fill="'+(index%2?'#f4f8f5':'#ffffff')+'"/><text x="75" y="'+(y+48)+'" font-family="Arial,sans-serif" font-size="29" fill="#222">'+esc(it.name)+'</text><text x="790" y="'+(y+48)+'" text-anchor="middle" font-family="Arial,sans-serif" font-size="27" fill="#245d37">'+esc(it.qty)+'</text><text x="1005" y="'+(y+48)+'" text-anchor="end" font-family="Arial,sans-serif" font-size="25" fill="#444">'+esc(it.shop)+'</text>';
+  }).join('');
+  const date=new Date().toLocaleDateString('es-ES');
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'" viewBox="0 0 '+width+' '+height+'"><rect width="100%" height="100%" fill="#ffffff"/><text x="55" y="85" font-family="Arial,sans-serif" font-size="48" font-weight="bold" fill="#287a45">Mi lista de la compra</text><text x="58" y="135" font-family="Arial,sans-serif" font-size="25" fill="#666">'+esc(date)+' · '+sorted.length+' productos pendientes</text><rect x="45" y="165" width="1010" height="45" rx="8" fill="#eaf3ec"/><text x="75" y="196" font-family="Arial,sans-serif" font-size="21" font-weight="bold" fill="#245d37">PRODUCTO</text><text x="790" y="196" text-anchor="middle" font-family="Arial,sans-serif" font-size="21" font-weight="bold" fill="#245d37">CANT.</text><text x="1005" y="196" text-anchor="end" font-family="Arial,sans-serif" font-size="21" font-weight="bold" fill="#245d37">TIENDA</text>'+rows+'<text x="55" y="'+(height-22)+'" font-family="Arial,sans-serif" font-size="17" fill="#888">Tu-compra</text></svg>';
+  try{
+    const blob=new Blob([svg],{type:'image/svg+xml;charset=utf-8'});
+    const url=URL.createObjectURL(blob);
+    const img=new Image();
+    img.onload=()=>{
+      try{
+        const canvas=document.createElement('canvas');
+        canvas.width=width*2;canvas.height=height*2;
+        const ctx=canvas.getContext('2d');
+        ctx.scale(2,2);ctx.drawImage(img,0,0,width,height);
+        canvas.toBlob(png=>{
+          if(!png){alert('No se pudo crear la imagen.');return;}
+          const link=document.createElement('a');
+          const imageUrl=URL.createObjectURL(png);
+          link.href=imageUrl;link.download='lista-de-la-compra.png';
+          document.body.appendChild(link);link.click();link.remove();
+          setTimeout(()=>URL.revokeObjectURL(imageUrl),2000);
+        },'image/png');
+      }catch(error){alert('No se pudo preparar la imagen en este dispositivo.');}
+      URL.revokeObjectURL(url);
+    };
+    img.onerror=()=>{URL.revokeObjectURL(url);alert('No se pudo crear la imagen.');};
+    img.src=url;
+  }catch(error){alert('No se pudo crear la imagen en este dispositivo.');}
+};
 $('printList').onclick=()=>{
   const pending=state.items.filter(it=>!it.done);
   if(!pending.length){alert('Tu lista no tiene productos pendientes para guardar.');return;}
