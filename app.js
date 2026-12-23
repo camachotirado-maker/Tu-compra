@@ -246,10 +246,53 @@ function makeListPdf() {
   return new Blob([pdf],{type:'application/pdf'});
 }
 function iLabel(n){return String(n);}
-$('shareImageList').onclick=async()=>{try{const blob=await makeListImage();if(!blob){alert('Tu lista no tiene productos pendientes.');return;}await shareOrDownloadListFile(blob,'lista-de-la-compra.png','Lista de la compra en imagen');}catch(e){alert('No se pudo preparar la imagen en este dispositivo.');}};
-$('downloadImageList').onclick=async()=>{try{const blob=await makeListImage();if(!blob){alert('Tu lista no tiene productos pendientes.');return;}downloadListFile(blob,'lista-de-la-compra.png');}catch(e){alert('No se pudo preparar la imagen en este dispositivo.');}};
-$('sharePdfList').onclick=async()=>{const blob=makeListPdf();if(!blob){alert('Tu lista no tiene productos pendientes.');return;}await shareOrDownloadListFile(blob,'lista-de-la-compra.pdf','Lista de la compra en PDF');};
-$('downloadPdfList').onclick=()=>{const blob=makeListPdf();if(!blob){alert('Tu lista no tiene productos pendientes.');return;}downloadListFile(blob,'lista-de-la-compra.pdf');};
+// Menús de exportación: se abren al mantener pulsada cada pestaña (y también con un toque).
+function openExportMenu(kind) {
+  const menuId=kind==='pdf'?'pdfExportMenu':'imageExportMenu';
+  const tabId=kind==='pdf'?'pdfExportTab':'imageExportTab';
+  const menu=$(menuId), tab=$(tabId);
+  const wasOpen=!menu.hidden;
+  ['pdf','image'].forEach(other=>{
+    $(other+'ExportMenu').hidden=true;
+    $(other+'ExportTab').setAttribute('aria-expanded','false');
+  });
+  if(!wasOpen){menu.hidden=false;tab.setAttribute('aria-expanded','true');}
+}
+function bindLongPress(tabId,kind){
+  const tab=$(tabId);let timer=null,longPressed=false;
+  const cancel=()=>{if(timer){clearTimeout(timer);timer=null;}};
+  tab.addEventListener('pointerdown',()=>{longPressed=false;cancel();timer=setTimeout(()=>{longPressed=true;openExportMenu(kind);},480);});
+  ['pointerup','pointerleave','pointercancel'].forEach(event=>tab.addEventListener(event,cancel));
+  tab.addEventListener('click',event=>{event.preventDefault();if(!longPressed)openExportMenu(kind);});
+  tab.addEventListener('contextmenu',event=>{event.preventDefault();cancel();longPressed=true;openExportMenu(kind);});
+}
+bindLongPress('pdfExportTab','pdf');
+bindLongPress('imageExportTab','image');
+document.querySelectorAll('[data-export-action]').forEach(button=>button.addEventListener('click',async()=>{
+  const action=button.dataset.exportAction;
+  document.getElementById('pdfExportMenu').hidden=true;
+  document.getElementById('imageExportMenu').hidden=true;
+  $('pdfExportTab').setAttribute('aria-expanded','false');
+  $('imageExportTab').setAttribute('aria-expanded','false');
+  if(action==='print-pdf'){$('printList').click();return;}
+  if(action==='download-pdf'||action==='share-pdf'){
+    const blob=makeListPdf();if(!blob){alert('Tu lista no tiene productos pendientes.');return;}
+    if(action==='download-pdf')downloadListFile(blob,'lista-de-la-compra.pdf');
+    else await shareOrDownloadListFile(blob,'lista-de-la-compra.pdf','Lista de la compra en PDF');
+    return;
+  }
+  try{
+    const blob=await makeListImage();if(!blob){alert('Tu lista no tiene productos pendientes.');return;}
+    if(action==='download-image')downloadListFile(blob,'lista-de-la-compra.png');
+    if(action==='share-image')await shareOrDownloadListFile(blob,'lista-de-la-compra.png','Lista de la compra en imagen');
+    if(action==='print-image'){
+      const url=URL.createObjectURL(blob),win=window.open('','_blank');
+      if(!win){URL.revokeObjectURL(url);alert('Permite las ventanas emergentes para preparar la impresión.');return;}
+      win.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Lista de la compra</title><style>body{margin:0;text-align:center}img{max-width:100%;height:auto}@media print{img{width:100%}}</style></head><body><img src="'+url+'" onload="setTimeout(()=>window.print(),250)"></body></html>');
+      win.document.close();
+    }
+  }catch(e){alert('No se pudo preparar la imagen en este dispositivo.');}
+}));
 $('printList').onclick=()=>{
   const pending=getPendingList();
   if(!pending.length){alert('Tu lista no tiene productos pendientes para imprimir.');return;}
