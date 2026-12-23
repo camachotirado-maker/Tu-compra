@@ -52,3 +52,5 @@ footer{text-align:center;padding:20px}
 
 /* Icono estándar de compartir */
 .export-menu .share-icon{width:19px;height:19px;display:inline-block;vertical-align:-4px;margin-right:5px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+.export-menu .download-icon{width:19px;height:19px;display:inline-block;vertical-align:-4px;margin-right:5px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
