@@ -146,3 +146,11 @@ footer{text-align:center;padding:20px}
 
 /* Selector de dificultad visible y cómodo en móviles */
 .recipe-level-picker{display:block;width:100%;max-width:240px;min-width:0;min-height:42px;margin:2px 0 5px;padding:9px 12px;border:1px solid #cbdcc7;border-radius:9px;background:#edf5eb;color:#285d36;font:inherit;font-weight:700;text-align:left;cursor:pointer}
+
+/* Dificultad en tres botones visibles y táctiles */
+.recipe-level-label{font-size:13px;font-weight:700;color:#526452;margin-top:3px}
+.recipe-level-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;width:100%;max-width:320px}
+.recipe-level-option{min-width:0;padding:9px 5px;border:1px solid #cbdcc7;border-radius:9px;background:#f4f8f2;color:#285d36;font-size:14px;font-weight:800;line-height:1.2}
+.recipe-level-option.nivel-facil.active{background:#eaf5e9;border:2px solid #39834b;color:#28633a}
+.recipe-level-option.nivel-medio.active{background:#fff4dc;border:2px solid #c28a28;color:#805414}
+.recipe-level-option.nivel-alto.active{background:#fcebea;border:2px solid #bd554c;color:#9b3028}
