@@ -85,3 +85,12 @@ footer{text-align:center;padding:20px}
 .home-card-title,.home-card-description,.home-card-arrow{position:relative;z-index:2}
 .backup-card{min-height:138px}
 @media(max-width:380px){.home-card{min-height:158px}.backup-card{min-height:128px}}
+
+
+/* Mejor contraste y lectura en las tarjetas con fotografía */
+.home-card{justify-content:flex-end;gap:6px;padding:0 12px 13px}
+.home-card::before{background:linear-gradient(180deg,rgba(0,0,0,.08) 8%,rgba(0,0,0,.18) 38%,rgba(0,0,0,.82) 100%)}
+.home-card-title{display:block;width:calc(100% - 4px);margin:0;padding:8px 10px 5px;border-radius:9px 9px 0 0;background:rgba(0,0,0,.48);font-size:20px!important;font-weight:800;line-height:1.2;letter-spacing:.1px;color:#fff;text-shadow:0 2px 3px #000}
+.home-card-description{display:block;width:calc(100% - 4px);max-width:none;margin:0;padding:0 10px 9px;border-radius:0 0 9px 9px;background:rgba(0,0,0,.48);font-size:13px!important;font-weight:600;line-height:1.35;color:#fff;text-shadow:0 1px 2px #000}
+.home-card-arrow{right:13px;bottom:18px;font-size:27px!important;font-weight:800;color:#fff;text-shadow:0 2px 4px #000}
+@media(max-width:380px){.home-card-title{font-size:18px!important;padding:7px 8px 4px}.home-card-description{font-size:12px!important;padding:0 8px 8px}}
