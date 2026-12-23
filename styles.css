@@ -139,3 +139,5 @@ footer{text-align:center;padding:20px}
 .recipe-refresh:disabled{opacity:.65;cursor:wait}
 
 .recipe-mode-tabs{flex-wrap:wrap}.recipe-mode-tabs button{min-width:28%}.recipe-actions{display:flex;gap:8px;padding:10px 12px 0}.recipe-actions button,.recipe-actions .recipe-video{box-sizing:border-box;flex:1;display:flex;align-items:center;justify-content:center;padding:9px 7px;border:1px solid #cbdcc7;border-radius:9px;background:#f4f8f2;color:#285d36;font:inherit;font-weight:700;text-align:center;text-decoration:none;line-height:normal}.recipe-actions .recipe-favorite[aria-pressed="true"]{background:#fff0f1;color:#b4233c;border-color:#f1c5ce}.recipe-actions .recipe-change{background:#edf5eb}.recipe-card details{margin-top:0}.recipe-card summary{padding-top:10px}
+
+.recipe-level{display:inline-flex;align-self:flex-start;padding:4px 9px;border-radius:999px;font-size:12px;font-weight:800;line-height:1.2}.recipe-level.nivel-facil{background:#eaf5e9;color:#28633a}.recipe-level.nivel-medio{background:#fff4dc;color:#805414}.recipe-level.nivel-alto{background:#fcebea;color:#9b3028}
