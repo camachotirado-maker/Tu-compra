@@ -385,9 +385,21 @@ document.querySelectorAll('#catalog .catalog-category').forEach(section => {
     }
 
     #category-product-page .catalog {
+      display: block !important;
+      width: 100% !important;
+    }
+
+    #category-product-page .catalog-letter-group {
+      display: block !important;
+      width: 100% !important;
+      margin: 0 0 14px !important;
+    }
+
+    #category-product-page .catalog-letter-products {
       display: grid !important;
       grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
       gap: 10px !important;
+      width: 100% !important;
     }
 
     #category-product-page .catalog-letter {
@@ -478,21 +490,30 @@ document.querySelectorAll('#catalog .catalog-category').forEach(section => {
         const currentProducts = section.querySelector('.catalog');
         if (!currentProducts) return;
 
-        // Reconstruir los separadores al abrir, para que siempre estén presentes
-        // aunque otro diseño haya modificado el contenido del catálogo.
-        currentProducts.querySelectorAll('.catalog-letter').forEach(el => el.remove());
+        // Agrupar los productos en bloques independientes por inicial.
+        // Así las letras no dependen de la cuadrícula general de productos.
+        const productButtons = Array.from(currentProducts.querySelectorAll(':scope > button'));
+        currentProducts.innerHTML = '';
+        currentProducts.classList.add('catalog-letter-list');
         let previousLetter = '';
-        Array.from(currentProducts.children).filter(el => el.tagName === 'BUTTON').forEach(productButton => {
+        let letterProducts = null;
+        productButtons.forEach(productButton => {
           const productName = productButton.textContent.trim();
           const letter = Array.from(productName)[0]?.toLocaleUpperCase('es') || '#';
           if (letter !== previousLetter) {
             previousLetter = letter;
+            const letterGroup = document.createElement('section');
+            letterGroup.className = 'catalog-letter-group';
             const label = document.createElement('div');
             label.className = 'catalog-letter';
             label.textContent = letter;
-            label.setAttribute('style', 'display:block!important;grid-column:1/-1!important;width:100%!important;box-sizing:border-box!important;margin:14px 0 2px!important;padding:8px 12px!important;border-radius:9px!important;background:#d5e5d0!important;color:#23451f!important;font-size:20px!important;font-weight:800!important;line-height:1.4!important;visibility:visible!important;opacity:1!important;');
-            currentProducts.insertBefore(label, productButton);
+            letterProducts = document.createElement('div');
+            letterProducts.className = 'catalog-letter-products';
+            letterGroup.appendChild(label);
+            letterGroup.appendChild(letterProducts);
+            currentProducts.appendChild(letterGroup);
           }
+          letterProducts.appendChild(productButton);
         });
 
         const oldPage = document.getElementById('category-product-page');
