@@ -140,7 +140,7 @@ categoryNames.forEach(category=>{
 });
 $('catalogCount').textContent=shown.length+' productos mostrados, agrupados por categoría ('+initialCatalog.length+' en total).'+(window.catalogSourceNote?' '+window.catalogSourceNote:'');
 $('items').innerHTML='';
-const itemCategories=[...new Set(state.items.map(it=>(initialCatalog.find(p=>p.name.toLowerCase()===it.name.toLowerCase())||{}).category||'Otros productos'))];
+const itemCategories=[...new Set(state.items.map(it=>(initialCatalog.find(p=>p.name.toLowerCase()===it.name.toLowerCase())||{}).category||'Otros productos'))].sort((a,b)=>a.localeCompare(b,'es',{sensitivity:'base'}));
 itemCategories.forEach(category=>{
   const section=document.createElement('section');
   section.className='item-category';
