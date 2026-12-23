@@ -143,3 +143,6 @@ footer{text-align:center;padding:20px}
 .recipe-level{display:inline-flex;align-self:flex-start;padding:4px 9px;border-radius:999px;font-size:12px;font-weight:800;line-height:1.2}.recipe-level.nivel-facil{background:#eaf5e9;color:#28633a}.recipe-level.nivel-medio{background:#fff4dc;color:#805414}.recipe-level.nivel-alto{background:#fcebea;color:#9b3028}
 
 .recipe-actions .recipe-level-picker{min-width:0;flex:1;cursor:pointer;background:#edf5eb;border:1px solid #cbdcc7;border-radius:9px;color:#285d36;padding:9px 7px;font:inherit;font-weight:700;text-align:center}
+
+/* Selector de dificultad visible y cómodo en móviles */
+.recipe-level-picker{display:block;width:100%;max-width:240px;min-width:0;min-height:42px;margin:2px 0 5px;padding:9px 12px;border:1px solid #cbdcc7;border-radius:9px;background:#edf5eb;color:#285d36;font:inherit;font-weight:700;text-align:left;cursor:pointer}
