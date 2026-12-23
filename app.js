@@ -171,6 +171,18 @@ pending.forEach(it=>{['Lidl','Mercadona'].forEach(shop=>{if(it.shop==='Ambos'||i
 $('summary').innerHTML='<div class="totals">Pendientes: '+pending.length+'<br>Lidl: '+sums.Lidl.toFixed(2)+' € ('+known.Lidl+' precios introducidos)<br>Mercadona: '+sums.Mercadona.toFixed(2)+' € ('+known.Mercadona+' precios introducidos)</div>';
 $('prices').innerHTML='';let names=[...new Set(state.items.map(x=>x.name))];if(!names.length) $('prices').textContent='Añade productos a tu lista para introducir sus precios.';names.forEach(name=>{let p=state.prices[name]||{};let row=document.createElement('div');row.className='price-row';let strong=document.createElement('strong');strong.textContent=name;row.appendChild(strong);['Lidl','Mercadona'].forEach(shop=>{let inp=document.createElement('input');inp.type='number';inp.min='0';inp.step='0.01';inp.placeholder=shop+' €';inp.setAttribute('aria-label',shop+' precio de '+name);inp.value=p[shop]??'';inp.onchange=()=>{state.prices[name]=state.prices[name]||{};state.prices[name][shop]=inp.value;localStorage.setItem(KEY,JSON.stringify(state));render();};row.appendChild(inp);});$('prices').appendChild(row);});
 }
+$('printList').onclick=()=>{
+  const pending=state.items.filter(it=>!it.done);
+  if(!pending.length){alert('Tu lista no tiene productos pendientes para guardar.');return;}
+  const printWindow=window.open('','_blank');
+  if(!printWindow){alert('Permite las ventanas emergentes para preparar el PDF.');return;}
+  const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const rows=pending.slice().sort((x,y)=>x.name.localeCompare(y.name,'es',{sensitivity:'base'})).map(it=>'<tr><td>'+escapeHtml(it.name)+'</td><td class="qty">'+escapeHtml(it.qty)+'</td><td>'+escapeHtml(it.shop)+'</td></tr>').join('');
+  const today=new Date().toLocaleDateString('es-ES');
+  printWindow.document.open();
+  printWindow.document.write('<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mi lista de la compra</title><style>body{font-family:Arial,sans-serif;color:#222;margin:28px}h1{color:#287a45;margin-bottom:4px}.date{color:#666;margin:0 0 22px}table{width:100%;border-collapse:collapse}th,td{padding:11px 9px;border-bottom:1px solid #ddd;text-align:left}th{background:#edf5ef;color:#245d37}.qty{width:70px;text-align:center}td:last-child,th:last-child{width:115px}@media print{body{margin:15mm}}</style></head><body><h1>Mi lista de la compra</h1><p class="date">'+today+' · '+pending.length+' productos pendientes</p><table><thead><tr><th>Producto</th><th>Cantidad</th><th>Tienda</th></tr></thead><tbody>'+rows+'</tbody></table><script>window.onload=()=>setTimeout(()=>window.print(),300);<\/script></body></html>');
+  printWindow.document.close();
+};
 $('export').onclick=()=>{let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='copia-tu-compra.json';a.click();URL.revokeObjectURL(a.href);};
 $('import').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let data=JSON.parse(await f.text());if(!Array.isArray(data.items)||!data.prices)throw Error();state=data;save();alert('Copia importada correctamente.');}catch{alert('No se ha podido leer esa copia.');}};
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));
