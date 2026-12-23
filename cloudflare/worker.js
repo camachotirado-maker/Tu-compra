@@ -46,6 +46,7 @@ async function githubRequest(url, token, options = {}) {
     ...options,
     headers: {
       "Authorization": `Bearer ${token}`,
+      "User-Agent": "Tu-compra-Cloudflare-Worker",
       "Accept": "application/vnd.github.object+json",
       "X-GitHub-Api-Version": "2022-11-28",
       ...(options.headers || {})
