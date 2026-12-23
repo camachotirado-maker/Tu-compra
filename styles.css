@@ -54,3 +54,21 @@ footer{text-align:center;padding:20px}
 .export-menu .share-icon{width:19px;height:19px;display:inline-block;vertical-align:-4px;margin-right:5px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
 .export-menu .download-icon{width:19px;height:19px;display:inline-block;vertical-align:-4px;margin-right:5px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+
+/* Menú principal con cuatro bloques de navegación */
+.home-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:18px 0 24px}
+.home-menu[hidden],.app-page[hidden]{display:none!important}
+.home-card{position:relative;min-height:164px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:8px;padding:17px 15px;text-align:left;border:1px solid #dce8d8;border-radius:17px;background:#fff;box-shadow:0 3px 12px #203b2010;white-space:normal}
+.home-card:active{transform:scale(.985)}
+.home-card-icon{width:43px;height:43px;display:grid;place-items:center;border-radius:13px;background:#edf5eb;font-size:25px!important}
+.home-card-title{font-size:18px!important;font-weight:700;color:#214b2c;line-height:1.2}
+.home-card-description{font-size:13px!important;font-weight:normal;color:#637263;line-height:1.35;max-width:90%}
+.home-card-arrow{position:absolute;right:13px;bottom:12px;font-size:25px!important;color:#86a383;font-weight:normal}
+.list-card .home-card-icon{background:#edf2fa}
+.prices-card .home-card-icon{background:#fbf2e5}
+.backup-card{grid-column:1/-1;min-height:125px}
+.backup-card .home-card-icon{background:#f1ebf8}
+.page-back{display:inline-flex;align-items:center;gap:6px;margin:2px 0 4px;padding:10px 14px;background:#f7fbf5;border:1px solid #cbdcc7;border-radius:10px;color:#285d36}
+.app-page>.panel{margin-top:10px}
+@media(max-width:380px){.home-menu{gap:9px}.home-card{min-height:155px;padding:13px 11px}.home-card-title{font-size:16px!important}.home-card-description{font-size:12px!important}}
