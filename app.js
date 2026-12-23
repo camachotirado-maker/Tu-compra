@@ -106,86 +106,61 @@ function changeProductCategory(p){
   }catch(e){alert('No se pudo guardar el cambio en este dispositivo.');}
 }
 
-const RECIPE_STORAGE_KEY='tu-compra-generated-recipes-v1';
-let recipeType='comida';
-let generatedRecipes=null;
-try{generatedRecipes=JSON.parse(localStorage.getItem(RECIPE_STORAGE_KEY)||'null');}catch(e){generatedRecipes=null;}
-function normaliseRecipeName(value){
- return String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLocaleLowerCase('es').trim();
-}
+const RECIPE_STORAGE_KEY='tu-compra-generated-recipes-v2';
+const RECIPE_FAVORITES_KEY='tu-compra-favorite-recipes-v1';
+let recipeType='comida',recipeMode='lista',generatedRecipes={lista:null,familia:null},favoriteRecipes=[];
+try{const saved=JSON.parse(localStorage.getItem(RECIPE_STORAGE_KEY)||'{}');generatedRecipes={lista:saved.lista||null,familia:saved.familia||null};}catch(e){}
+try{favoriteRecipes=JSON.parse(localStorage.getItem(RECIPE_FAVORITES_KEY)||'[]');if(!Array.isArray(favoriteRecipes))favoriteRecipes=[];}catch(e){}
+function normaliseRecipeName(value){return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('es').trim();}
+function persistRecipes(){localStorage.setItem(RECIPE_STORAGE_KEY,JSON.stringify(generatedRecipes));localStorage.setItem(RECIPE_FAVORITES_KEY,JSON.stringify(favoriteRecipes));}
+function recipeKey(recipe){return normaliseRecipeName(recipe.name)+'|'+normaliseRecipeName((recipe.ingredients||[]).join(','));}
 function renderRecipes(){
- const host=$('recipeResults');if(!host)return;
- host.replaceChildren();
+ const host=$('recipeResults');if(!host)return;host.replaceChildren();
  const note=$('recipeWeekNote');
- const data=generatedRecipes;
- if(!data||!Array.isArray(data.comidas)||!Array.isArray(data.cenas)){
-   if(note)note.textContent='Prepara tu lista de la compra y pulsa «Actualizar recetas» para crear propuestas a tu medida.';
-   host.textContent='Todavía no has generado recetas. Cuando tengas tu lista preparada, pulsa «Actualizar recetas».';
-   return;
- }
- const listKnown=new Set(state.items.filter(x=>!x.done).map(x=>normaliseRecipeName(x.name)));
- const recipes=(recipeType==='comida'?data.comidas:data.cenas).slice(0,10);
- if(note){
-   const date=data.generatedAt?new Date(data.generatedAt):null;
-   note.textContent=date&&!Number.isNaN(date.getTime())?'Propuestas generadas el '+date.toLocaleDateString('es-ES')+' a partir de tu lista actual.':'Recetas creadas con los productos de Mi lista.';
- }
- if(!recipes.length){host.textContent='No se han recibido recetas para esta sección. Pulsa «Actualizar recetas» para intentarlo de nuevo.';return;}
- recipes.forEach((recipe,index)=>{
-   const ingredients=Array.isArray(recipe.ingredients)?recipe.ingredients:[];
-   const missing=ingredients.filter(i=>!listKnown.has(normaliseRecipeName(i)));
-   const card=document.createElement('article');card.className='recipe-card';
-   const details=document.createElement('details');
-   const summary=document.createElement('summary');
-   const heading=document.createElement('strong');heading.textContent=(index+1)+'. '+String(recipe.name||'Receta');
-   const meta=document.createElement('span');meta.className='recipe-meta';meta.textContent='⏱ '+String(recipe.time||'Tiempo variable')+' · '+String(recipe.serves||2)+' personas';
-   const status=document.createElement('span');status.className='recipe-match';status.textContent=(ingredients.length-missing.length)+' de '+ingredients.length+' ingredientes están en Mi lista';
-   summary.append(heading,meta,status);details.appendChild(summary);
-   const body=document.createElement('div');body.className='recipe-detail';
-   const ingTitle=document.createElement('strong');ingTitle.textContent='Ingredientes';
-   const ingList=document.createElement('ul');
-   ingredients.forEach(ingredient=>{
-     const li=document.createElement('li');
-     li.textContent=String(ingredient)+(listKnown.has(normaliseRecipeName(ingredient))?' ✓ En Mi lista':' · Te falta');
-     ingList.appendChild(li);
-   });
-   const stepTitle=document.createElement('strong');stepTitle.textContent='Preparación';
-   const steps=document.createElement('ol');
-   (Array.isArray(recipe.steps)?recipe.steps:[]).forEach(step=>{const li=document.createElement('li');li.textContent=String(step);steps.appendChild(li);});
-   body.append(ingTitle,ingList,stepTitle,steps);
-   if(missing.length){
-     const add=document.createElement('button');add.type='button';add.className='recipe-add-missing';add.textContent='Añadir ingredientes que faltan a Mi lista';
-     add.onclick=()=>{missing.forEach(name=>addItem(String(name),'Lidl'));alert('He añadido '+missing.length+' ingredientes a tu lista de Lidl.');};
-     body.appendChild(add);
-   }else{const ready=document.createElement('p');ready.className='recipe-ready';ready.textContent='¡Tienes todos los ingredientes de esta receta en tu lista!';body.appendChild(ready);}
-   details.appendChild(body);card.appendChild(details);host.appendChild(card);
+ if(recipeMode==='favoritas'){if(note)note.textContent='Tus recetas guardadas, aunque renueves las propuestas.';renderRecipeCards(host,favoriteRecipes,'favoritas');return;}
+ const data=generatedRecipes[recipeMode];
+ if(!data||!Array.isArray(data.comidas)||!Array.isArray(data.cenas)){if(note)note.textContent=recipeMode==='lista'?'Prepara «Mi lista» y pulsa «Actualizar recetas» para generar 10 comidas y 10 cenas.':'Genera recetas familiares variadas para 5 personas.';host.textContent='Todavía no hay recetas en este apartado. Pulsa «Actualizar recetas» para empezar.';return;}
+ if(note){const date=data.generatedAt?new Date(data.generatedAt):null;note.textContent=date&&!Number.isNaN(date.getTime())?'Propuestas generadas el '+date.toLocaleDateString('es-ES')+'. Todas las recetas son para 5 personas.':'Recetas para 5 personas.';}
+ renderRecipeCards(host,data[recipeType]||[],recipeMode);
+}
+function renderRecipeCards(host,recipes,mode){
+ const known=new Set(state.items.filter(x=>!x.done).map(x=>normaliseRecipeName(x.name)));
+ recipes.slice(0,10).forEach((recipe,index)=>{
+  const ingredients=Array.isArray(recipe.ingredients)?recipe.ingredients:[],missing=ingredients.filter(i=>!known.has(normaliseRecipeName(i))),key=recipeKey(recipe),favorite=favoriteRecipes.some(x=>recipeKey(x)===key);
+  const card=document.createElement('article');card.className='recipe-card';
+  const actions=document.createElement('div');actions.className='recipe-actions';
+  const fav=document.createElement('button');fav.type='button';fav.className='recipe-favorite';fav.textContent=favorite?'♥ Guardada':'♡ Favorita';fav.setAttribute('aria-pressed',String(favorite));
+  fav.onclick=()=>{if(favorite)favoriteRecipes=favoriteRecipes.filter(x=>recipeKey(x)!==key);else favoriteRecipes.push({...recipe,mode,mealType:recipeType,savedAt:new Date().toISOString()});persistRecipes();renderRecipes();};actions.appendChild(fav);
+  if(mode!=='favoritas'){const change=document.createElement('button');change.type='button';change.className='recipe-change';change.textContent='↻ Cambiar receta';change.onclick=()=>replaceRecipe(mode,recipeType,index,recipe,change);actions.appendChild(change);}
+  card.appendChild(actions);
+  const details=document.createElement('details'),summary=document.createElement('summary'),heading=document.createElement('strong'),meta=document.createElement('span'),status=document.createElement('span');
+  heading.textContent=(index+1)+'. '+String(recipe.name||'Receta');meta.className='recipe-meta';meta.textContent='⏱ '+String(recipe.time||'Tiempo variable')+' · 5 personas';status.className='recipe-match';status.textContent=(ingredients.length-missing.length)+' de '+ingredients.length+' ingredientes están en Mi lista';summary.append(heading,meta,status);details.appendChild(summary);
+  const body=document.createElement('div');body.className='recipe-detail';const ingTitle=document.createElement('strong');ingTitle.textContent='Ingredientes para 5 personas';const ingList=document.createElement('ul');
+  ingredients.forEach(ingredient=>{const li=document.createElement('li');li.textContent=String(ingredient)+(known.has(normaliseRecipeName(ingredient))?' ✓ Lo tienes en Mi lista':' · Te falta comprarlo');ingList.appendChild(li);});
+  const stepTitle=document.createElement('strong');stepTitle.textContent='Preparación paso a paso';const steps=document.createElement('ol');(Array.isArray(recipe.steps)?recipe.steps:[]).forEach(step=>{const li=document.createElement('li');li.textContent=String(step);steps.appendChild(li);});body.append(ingTitle,ingList,stepTitle,steps);
+  if(missing.length){const add=document.createElement('button');add.type='button';add.className='recipe-add-missing';add.textContent='Añadir ingredientes que faltan a Mi lista';add.onclick=()=>{missing.forEach(name=>addItem(String(name),'Lidl'));alert('He añadido '+missing.length+' ingredientes a tu lista de Lidl.');renderRecipes();};body.appendChild(add);}else{const ready=document.createElement('p');ready.className='recipe-ready';ready.textContent='¡Tienes todos los ingredientes de esta receta en tu lista!';body.appendChild(ready);}
+  details.appendChild(body);card.appendChild(details);host.appendChild(card);
  });
+ if(!recipes.length)host.textContent='Todavía no tienes recetas favoritas. Guarda alguna receta con el corazón.';
 }
+async function requestRecipeGeneration(payload){const response=await fetch(CATEGORY_SYNC_URL+'/recipes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const result=await response.json();if(!response.ok)throw new Error(result.error||'No se pudieron generar las recetas.');return result;}
 async function generateRecipes(){
- const button=$('refreshRecipes');
- const pending=state.items.filter(item=>!item.done);
- if(!pending.length){alert('Primero añade productos a «Mi lista» y después genera tus recetas.');return;}
- if(button){button.disabled=true;button.textContent='Generando tus 20 recetas…';}
- const note=$('recipeWeekNote');
- if(note)note.textContent='Estamos preparando recetas con los productos de tu lista. Puede tardar unos segundos…';
- try{
-   const response=await fetch(CATEGORY_SYNC_URL+'/recipes',{
-     method:'POST',
-     headers:{'Content-Type':'application/json'},
-     body:JSON.stringify({items:pending.map(item=>({name:item.name,qty:item.qty,shop:item.shop}))})
-   });
-   const result=await response.json();
-   if(!response.ok)throw new Error(result.error||'No se pudieron generar las recetas.');
-   if(!Array.isArray(result.comidas)||!Array.isArray(result.cenas)||result.comidas.length<10||result.cenas.length<10)throw new Error('La respuesta no contiene las 10 comidas y las 10 cenas. Inténtalo otra vez.');
-   generatedRecipes={comidas:result.comidas.slice(0,10),cenas:result.cenas.slice(0,10),generatedAt:new Date().toISOString()};
-   localStorage.setItem(RECIPE_STORAGE_KEY,JSON.stringify(generatedRecipes));
-   renderRecipes();
- }catch(error){
-   if(note)note.textContent='No se han podido generar las recetas.';
-   alert('No he podido generar las recetas: '+(error.message||'Error de conexión')+'\\n\\nComprueba la conexión e inténtalo de nuevo.');
- }finally{
-   if(button){button.disabled=false;button.textContent='↻ Actualizar recetas';}
- }
+ const button=$('refreshRecipes'),note=$('recipeWeekNote'),mode=recipeMode;if(mode==='favoritas')return;
+ const pending=state.items.filter(item=>!item.done);if(mode==='lista'&&!pending.length){alert('Primero añade productos a «Mi lista» y después genera tus recetas.');return;}
+ if(button){button.disabled=true;button.textContent='Generando recetas para 5…';}if(note)note.textContent='Estamos preparando recetas variadas para 5 personas…';
+ try{const result=await requestRecipeGeneration({mode:mode==='familia'?'family':'list',items:pending.map(item=>({name:item.name,qty:item.qty,shop:item.shop}))});if(!Array.isArray(result.comidas)||!Array.isArray(result.cenas)||result.comidas.length<10||result.cenas.length<10)throw new Error('La respuesta no contiene 10 comidas y 10 cenas.');generatedRecipes[mode]={comidas:result.comidas.slice(0,10),cenas:result.cenas.slice(0,10),generatedAt:new Date().toISOString()};persistRecipes();renderRecipes();}
+ catch(error){if(note)note.textContent='No se han podido generar las recetas.';alert('No he podido generar las recetas: '+(error.message||'Error de conexión')+'\\n\\nComprueba la conexión e inténtalo de nuevo.');}
+ finally{if(button){button.disabled=false;button.textContent='↻ Actualizar recetas';}}
 }
+async function replaceRecipe(mode,type,index,oldRecipe,button){
+ if(button){button.disabled=true;button.textContent='Buscando otra…';}
+ try{const pending=state.items.filter(item=>!item.done),result=await requestRecipeGeneration({mode:'single',recipeMode:mode==='familia'?'family':'list',mealType:type,items:pending.map(item=>({name:item.name,qty:item.qty,shop:item.shop})),avoid:String(oldRecipe.name||'')});if(!result.recipe||!result.recipe.name)throw new Error('No se recibió una receta nueva.');const current=generatedRecipes[mode];if(!current||!Array.isArray(current[type]))return;current[type][index]=result.recipe;current.generatedAt=new Date().toISOString();persistRecipes();renderRecipes();}
+ catch(error){alert('No se pudo cambiar la receta: '+error.message);}finally{if(button){button.disabled=false;button.textContent='↻ Cambiar receta';}}
+}
+document.querySelectorAll('[data-recipe-mode]').forEach(button=>button.addEventListener('click',()=>{recipeMode=button.dataset.recipeMode;document.querySelectorAll('[data-recipe-mode]').forEach(b=>b.classList.toggle('active',b===button));const tabs=document.querySelector('.recipe-meal-tabs');if(tabs)tabs.hidden=recipeMode==='favoritas';const refresh=$('refreshRecipes');if(refresh)refresh.hidden=recipeMode==='favoritas';renderRecipes();}));
+document.querySelectorAll('[data-recipe-type]').forEach(button=>button.addEventListener('click',()=>{recipeType=button.dataset.recipeType;document.querySelectorAll('[data-recipe-type]').forEach(b=>b.classList.toggle('active',b===button));renderRecipes();}));
+$('refreshRecipes').addEventListener('click',generateRecipes);
+
 
 function render(){
 const term=($('catalogSearch')?.value||'').trim().toLocaleLowerCase('es');
