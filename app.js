@@ -106,104 +106,85 @@ function changeProductCategory(p){
   }catch(e){alert('No se pudo guardar el cambio en este dispositivo.');}
 }
 
-const recipeIdeas = [
- {type:'comida',name:'Pollo con arroz y verduras',time:'35 min',serves:2,ingredients:['Pechuga de pollo','Arroz redondo','Pimiento verde','Zanahorias','Cebolla'],steps:['Corta el pollo y las verduras en trozos pequeños.','Sofríe la cebolla, el pimiento y la zanahoria con un poco de aceite.','Añade el pollo y dóralo. Incorpora el arroz y el doble de agua o caldo.','Cocina a fuego suave hasta que el arroz esté tierno.']},
- {type:'comida',name:'Pasta con tomate y atún',time:'20 min',serves:2,ingredients:['Macarrones','Tomate frito','Atún en aceite','Cebolla'],steps:['Cuece la pasta siguiendo las indicaciones del paquete.','Sofríe un poco de cebolla picada.','Añade el tomate y el atún escurrido; cocina unos minutos.','Mezcla con la pasta y sirve.']},
- {type:'comida',name:'Lentejas con verduras',time:'40 min',serves:3,ingredients:['Lentejas','Patatas','Zanahorias','Cebolla','Pimiento verde'],steps:['Enjuaga las lentejas si son secas y prepara las verduras troceadas.','Pon todo en una olla con agua, aceite y una pizca de sal.','Cuece a fuego medio hasta que las lentejas y las patatas estén tiernas.','Ajusta de sal y deja reposar unos minutos.']},
- {type:'comida',name:'Merluza al horno con patatas',time:'35 min',serves:2,ingredients:['Merluza','Patatas','Cebolla','Limones'],steps:['Corta las patatas y la cebolla en rodajas finas.','Colócalas en una fuente con aceite y hornea 15 minutos a 190 °C.','Añade la merluza, unas rodajas de limón y sal.','Hornea otros 12-15 minutos, hasta que el pescado esté hecho.']},
- {type:'comida',name:'Garbanzos salteados con espinacas',time:'20 min',serves:2,ingredients:['Garbanzos','Espinacas','Ajo','Cebolla'],steps:['Pica el ajo y la cebolla y sofríelos con aceite.','Añade las espinacas y cocina hasta que reduzcan.','Incorpora los garbanzos escurridos y saltea 5-7 minutos.','Prueba y ajusta de sal y especias.']},
- {type:'cena',name:'Tortilla de patatas',time:'30 min',serves:2,ingredients:['Huevos tamaño L','Patatas','Cebolla'],steps:['Pela y corta las patatas y la cebolla en láminas finas.','Cocínalas a fuego medio-bajo en aceite hasta que estén tiernas.','Bate los huevos, mezcla con las patatas escurridas y cuaja la tortilla por ambos lados.']},
- {type:'cena',name:'Ensalada completa de atún',time:'15 min',serves:2,ingredients:['Lechuga','Tomate','Atún en aceite','Huevos tamaño M','Maíz dulce'],steps:['Lava y corta la lechuga y el tomate.','Cuece los huevos durante unos 10 minutos y córtalos.','Añade el atún escurrido y el maíz.','Aliña con aceite, vinagre y sal.']},
- {type:'cena',name:'Calabacines rellenos de carne',time:'35 min',serves:2,ingredients:['Calabacín','Carne picada de ternera','Tomate triturado','Cebolla','Queso rallado'],steps:['Parte los calabacines por la mitad y vacía un poco el centro.','Hornea las mitades 10 minutos a 190 °C.','Sofríe cebolla, la pulpa picada y la carne; añade tomate.','Rellena los calabacines, cubre con queso y gratina.']},
- {type:'cena',name:'Salmón con brócoli',time:'25 min',serves:2,ingredients:['Salmón','Brócoli','Limones'],steps:['Separa el brócoli en ramilletes y cuécelo al vapor o en agua.','Coloca el salmón en una bandeja, añade limón, aceite y sal.','Hornea a 190 °C unos 12-15 minutos, según el grosor.','Sirve con el brócoli.']},
- {type:'cena',name:'Revuelto de champiñones',time:'15 min',serves:2,ingredients:['Huevos tamaño M','Champiñones','Ajo','Cebolla'],steps:['Lamina los champiñones y pica el ajo y la cebolla.','Saltea todo con un poco de aceite hasta que los champiñones pierdan el agua.','Bate los huevos, añádelos y remueve a fuego suave hasta que cuajen.']},
- {type:'cena',name:'Tostadas de aguacate y huevo',time:'10 min',serves:2,ingredients:['Pan integral','Aguacate','Huevos tamaño M','Tomate'],steps:['Tuesta el pan.','Machaca el aguacate con unas gotas de limón y una pizca de sal.','Prepara los huevos a la plancha o cocidos.','Reparte el aguacate y el huevo sobre las tostadas y acompaña con tomate.']}
-,
- {type:'comida',name:'Albóndigas con tomate y arroz',time:'40 min',serves:3,ingredients:['Albóndigas','Tomate triturado','Arroz redondo','Cebolla','Ajo'],steps:['Dora las albóndigas en una cazuela con un poco de aceite.','Retira y sofríe cebolla y ajo picados.','Añade el tomate y cocina 10 minutos.','Devuelve las albóndigas a la cazuela y cocina hasta que estén hechas. Sirve con arroz cocido.']},
- {type:'comida',name:'Berenjenas rellenas de atún',time:'35 min',serves:2,ingredients:['Berenjena','Atún en aceite','Tomate frito','Cebolla','Queso rallado'],steps:['Parte las berenjenas por la mitad y hornéalas 15 minutos.','Retira parte de la pulpa y pícala.','Sofríe cebolla y pulpa; añade atún y tomate.','Rellena las berenjenas, cubre con queso y gratina.']},
- {type:'comida',name:'Cuscús con verduras y garbanzos',time:'20 min',serves:2,ingredients:['Cuscús','Garbanzos','Calabacín','Zanahorias','Pimiento rojo'],steps:['Corta las verduras en dados y saltéalas hasta que estén tiernas.','Añade los garbanzos escurridos y calienta.','Hidrata el cuscús con agua o caldo caliente según el paquete.','Mezcla y sirve con especias al gusto.']},
- {type:'comida',name:'Macarrones gratinados con carne',time:'35 min',serves:3,ingredients:['Macarrones','Carne picada de ternera','Tomate frito','Cebolla','Queso rallado'],steps:['Cuece los macarrones y escúrrelos.','Sofríe cebolla y carne picada hasta que se dore.','Añade tomate frito y mezcla con la pasta.','Cubre con queso y gratina hasta que se dore.']},
- {type:'comida',name:'Pavo guisado con patatas',time:'40 min',serves:2,ingredients:['Pavo','Patatas','Zanahorias','Cebolla','Caldo de pollo'],steps:['Dora el pavo troceado en una cazuela.','Añade cebolla y zanahoria picadas y sofríe.','Incorpora patatas en trozos y caldo hasta cubrir parcialmente.','Cocina tapado hasta que la carne y las patatas estén tiernas.']},
- {type:'comida',name:'Arroz con verduras y huevo',time:'30 min',serves:2,ingredients:['Arroz redondo','Guisantes en conserva','Zanahorias','Huevos tamaño M','Cebolla'],steps:['Cuece el arroz y reserva.','Saltea cebolla, zanahoria en dados y guisantes.','Añade el arroz y mezcla bien.','Sirve con huevo a la plancha o revuelto.']},
- {type:'comida',name:'Bacalao con tomate',time:'30 min',serves:2,ingredients:['Bacalao','Tomate triturado','Cebolla','Pimiento verde','Ajo'],steps:['Sofríe cebolla, ajo y pimiento picados.','Añade el tomate y cocina 10-12 minutos.','Incorpora el bacalao y cocina suavemente hasta que se haga.','Sirve caliente con la salsa.']},
- {type:'comida',name:'Pollo al limón con patatas',time:'45 min',serves:2,ingredients:['Muslos de pollo','Patatas','Limones','Ajo','Cebolla'],steps:['Coloca el pollo y las patatas troceadas en una fuente.','Añade ajo, cebolla, zumo de limón, aceite y sal.','Hornea a 190 °C durante 35-40 minutos, dando la vuelta a mitad.','Comprueba que el pollo esté completamente cocinado.']},
- {type:'comida',name:'Ensalada templada de lentejas',time:'20 min',serves:2,ingredients:['Lentejas','Tomate','Pimiento rojo','Zanahorias','Atún en aceite'],steps:['Escurre y enjuaga las lentejas cocidas.','Corta el tomate y el pimiento en dados y ralla la zanahoria.','Mezcla con las lentejas y el atún escurrido.','Aliña con aceite, vinagre y sal.']},
- {type:'comida',name:'Merluza en salsa verde',time:'25 min',serves:2,ingredients:['Merluza','Ajo','Cebolla','Perejil','Caldo de pescado'],steps:['Sofríe ajo y cebolla muy picados.','Añade una cucharadita de harina y remueve.','Vierte caldo y perejil picado; cocina hasta espesar ligeramente.','Incorpora la merluza y cocina suavemente hasta que esté hecha.']},
- {type:'cena',name:'Crema de calabacín',time:'30 min',serves:3,ingredients:['Calabacín','Patatas','Cebolla','Leche','Queso crema'],steps:['Trocea el calabacín, las patatas y la cebolla.','Cuece las verduras cubiertas de agua hasta que estén tiernas.','Escurre parte del líquido y añade leche y queso crema.','Tritura hasta conseguir una crema suave.']},
- {type:'cena',name:'Quesadillas de pollo y queso',time:'20 min',serves:2,ingredients:['Pechuga de pollo','Tortitas de trigo','Queso rallado','Pimiento rojo','Cebolla'],steps:['Cocina el pollo en tiras con cebolla y pimiento.','Reparte el relleno y el queso sobre las tortitas.','Dóblalas por la mitad y dóralas en una sartén por ambos lados.','Corta en triángulos y sirve.']},
- {type:'cena',name:'Pizza rápida de verduras',time:'20 min',serves:2,ingredients:['Base de pizza','Tomate frito','Mozzarella','Champiñones','Pimiento verde'],steps:['Extiende tomate sobre la base de pizza.','Añade mozzarella, champiñones laminados y pimiento.','Hornea siguiendo las indicaciones de la base hasta que esté dorada.','Deja reposar un minuto antes de cortar.']},
- {type:'cena',name:'Huevos al plato con tomate',time:'20 min',serves:2,ingredients:['Huevos tamaño M','Tomate frito','Guisantes en conserva','Jamón cocido','Cebolla'],steps:['Reparte el tomate en dos cazuelitas aptas para horno.','Añade guisantes, cebolla picada y jamón cocido.','Casca un huevo en cada cazuela.','Hornea a 180 °C hasta que la clara esté cuajada.']},
- {type:'cena',name:'Wraps de atún y verduras',time:'15 min',serves:2,ingredients:['Tortitas de trigo','Atún en aceite','Lechuga','Tomate','Yogur natural'],steps:['Escurre el atún y corta la lechuga y el tomate.','Mezcla el yogur con unas gotas de limón y sal.','Rellena las tortitas con las verduras y el atún.','Añade la salsa, enrolla y sirve.']},
- {type:'cena',name:'Brochetas de pollo y verduras',time:'25 min',serves:2,ingredients:['Pechuga de pollo','Pimiento rojo','Calabacín','Cebolla'],steps:['Corta el pollo y las verduras en dados similares.','Ensarta alternando pollo y verduras en brochetas.','Pincela con aceite, sal y especias.','Cocina a la plancha, girando, hasta que el pollo esté bien hecho.']},
- {type:'cena',name:'Sopa rápida de fideos y verduras',time:'20 min',serves:2,ingredients:['Fideos','Caldo de pollo','Zanahorias','Puerros','Guisantes en conserva'],steps:['Corta el puerro y la zanahoria en trozos pequeños.','Cuécelos en el caldo hasta que estén casi tiernos.','Añade los fideos y los guisantes.','Cocina el tiempo indicado para los fideos y sirve caliente.']},
- {type:'cena',name:'Tostas de tomate y mozzarella',time:'15 min',serves:2,ingredients:['Baguette','Tomate','Mozzarella','Aceite de oliva virgen extra'],steps:['Corta la baguette en rebanadas.','Coloca tomate y mozzarella sobre cada rebanada.','Añade un hilo de aceite.','Gratina unos minutos hasta que la mozzarella se funda.']},
- {type:'cena',name:'Ensalada de garbanzos y pepino',time:'15 min',serves:2,ingredients:['Garbanzos','Pepino','Tomate','Queso fresco','Limones'],steps:['Enjuaga y escurre los garbanzos.','Corta el pepino, el tomate y el queso fresco en dados.','Mezcla todos los ingredientes.','Aliña con limón, aceite, sal y pimienta.']},
- {type:'cena',name:'Tortilla de espinacas y queso',time:'15 min',serves:2,ingredients:['Huevos tamaño M','Espinacas','Queso rallado','Cebolla'],steps:['Sofríe la cebolla picada y añade las espinacas hasta que reduzcan.','Bate los huevos y mezcla con las verduras y el queso.','Cuaja la tortilla en una sartén por ambos lados.','Sirve acompañada de una ensalada.']}];
+const RECIPE_STORAGE_KEY='tu-compra-generated-recipes-v1';
 let recipeType='comida';
+let generatedRecipes=null;
+try{generatedRecipes=JSON.parse(localStorage.getItem(RECIPE_STORAGE_KEY)||'null');}catch(e){generatedRecipes=null;}
+function normaliseRecipeName(value){
+ return String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLocaleLowerCase('es').trim();
+}
 function renderRecipes(){
  const host=$('recipeResults');if(!host)return;
- const listKnown=new Set(state.items.map(x=>normaliseRecipeName(x.name)));
- const habitualNames=new Set(initialCatalog.map(p=>normaliseRecipeName(p.name)));
- const ingredientIsHabitual=ingredient=>{
-   const target=normaliseRecipeName(ingredient);
-   if(habitualNames.has(target))return true;
-   return [...habitualNames].some(name=>name.includes(target)||target.includes(name));
- };
  host.replaceChildren();
- const pool=recipeIdeas.filter(r=>r.type===recipeType);
- if(!pool.length){host.textContent='Estamos preparando recetas para esta sección.';return;}
- const date=new Date();
- const friday=new Date(date.getFullYear(),date.getMonth(),date.getDate());
- const daysSinceFriday=(date.getDay()+2)%7;
- friday.setDate(friday.getDate()-daysSinceFriday);
- const weekKey=Math.floor(friday.getTime()/604800000);
- const start=(weekKey*10)%pool.length;
- const weeklySelection=[];
- for(let offset=0;offset<pool.length&&weeklySelection.length<10;offset++){
-   const recipe=pool[(start+offset)%pool.length];
-   if(!weeklySelection.some(item=>item.name===recipe.name))weeklySelection.push(recipe);
+ const note=$('recipeWeekNote');
+ const data=generatedRecipes;
+ if(!data||!Array.isArray(data.comidas)||!Array.isArray(data.cenas)){
+   if(note)note.textContent='Prepara tu lista de la compra y pulsa «Actualizar recetas» para crear propuestas a tu medida.';
+   host.textContent='Todavía no has generado recetas. Cuando tengas tu lista preparada, pulsa «Actualizar recetas».';
+   return;
  }
- const recipes=weeklySelection.sort((a,b)=>{
-   const score=r=>r.ingredients.filter(ingredientIsHabitual).length;
-   return score(b)-score(a);
- });
- const weekNote=$('recipeWeekNote');
- if(weekNote)weekNote.textContent='10 recetas · selección renovada cada viernes según tus productos habituales';
+ const listKnown=new Set(state.items.filter(x=>!x.done).map(x=>normaliseRecipeName(x.name)));
+ const recipes=(recipeType==='comida'?data.comidas:data.cenas).slice(0,10);
+ if(note){
+   const date=data.generatedAt?new Date(data.generatedAt):null;
+   note.textContent=date&&!Number.isNaN(date.getTime())?'Propuestas generadas el '+date.toLocaleDateString('es-ES')+' a partir de tu lista actual.':'Recetas creadas con los productos de Mi lista.';
+ }
+ if(!recipes.length){host.textContent='No se han recibido recetas para esta sección. Pulsa «Actualizar recetas» para intentarlo de nuevo.';return;}
  recipes.forEach((recipe,index)=>{
-   try{
-     const habitualMatches=recipe.ingredients.filter(ingredientIsHabitual);
-     const missing=recipe.ingredients.filter(i=>!listKnown.has(normaliseRecipeName(i)));
-     const card=document.createElement('article');card.className='recipe-card';
-     const details=document.createElement('details');
-     const summary=document.createElement('summary');
-     const heading=document.createElement('strong');heading.textContent=(index+1)+'. '+recipe.name;
-     const meta=document.createElement('span');meta.className='recipe-meta';meta.textContent='⏱ '+recipe.time+' · '+recipe.serves+' personas';
-     const status=document.createElement('span');status.className='recipe-match';status.textContent=habitualMatches.length+' ingredientes incluidos en tus Productos habituales';
-     summary.append(heading,meta,status);details.appendChild(summary);
-     const body=document.createElement('div');body.className='recipe-detail';
-     const ingTitle=document.createElement('strong');ingTitle.textContent='Ingredientes';
-     const ingList=document.createElement('ul');
-     recipe.ingredients.forEach(ingredient=>{
-       const isInList=listKnown.has(normaliseRecipeName(ingredient));
-       const isHabitual=ingredientIsHabitual(ingredient);
-       const li=document.createElement('li');
-       li.textContent=ingredient+(isInList?' ✓ En Mi lista':isHabitual?' ✓ Producto habitual':' · No está en tus productos habituales');
-       ingList.appendChild(li);
-     });
-     const stepTitle=document.createElement('strong');stepTitle.textContent='Preparación';
-     const steps=document.createElement('ol');recipe.steps.forEach(step=>{const li=document.createElement('li');li.textContent=step;steps.appendChild(li);});
-     body.append(ingTitle,ingList,stepTitle,steps);
-     if(missing.length){
-       const add=document.createElement('button');add.type='button';add.className='recipe-add-missing';add.textContent='Añadir ingredientes que faltan a Mi lista';
-       add.onclick=()=>{missing.forEach(name=>addItem(name,'Lidl'));alert('He añadido '+missing.length+' ingredientes a tu lista de Lidl.');};
-       body.appendChild(add);
-     }else{const ready=document.createElement('p');ready.className='recipe-ready';ready.textContent='¡Tienes todos los ingredientes de esta receta en tu lista!';body.appendChild(ready);}
-     details.appendChild(body);card.appendChild(details);host.appendChild(card);
-   }catch(error){console.error('No se pudo mostrar la receta:',recipe.name,error);}
+   const ingredients=Array.isArray(recipe.ingredients)?recipe.ingredients:[];
+   const missing=ingredients.filter(i=>!listKnown.has(normaliseRecipeName(i)));
+   const card=document.createElement('article');card.className='recipe-card';
+   const details=document.createElement('details');
+   const summary=document.createElement('summary');
+   const heading=document.createElement('strong');heading.textContent=(index+1)+'. '+String(recipe.name||'Receta');
+   const meta=document.createElement('span');meta.className='recipe-meta';meta.textContent='⏱ '+String(recipe.time||'Tiempo variable')+' · '+String(recipe.serves||2)+' personas';
+   const status=document.createElement('span');status.className='recipe-match';status.textContent=(ingredients.length-missing.length)+' de '+ingredients.length+' ingredientes están en Mi lista';
+   summary.append(heading,meta,status);details.appendChild(summary);
+   const body=document.createElement('div');body.className='recipe-detail';
+   const ingTitle=document.createElement('strong');ingTitle.textContent='Ingredientes';
+   const ingList=document.createElement('ul');
+   ingredients.forEach(ingredient=>{
+     const li=document.createElement('li');
+     li.textContent=String(ingredient)+(listKnown.has(normaliseRecipeName(ingredient))?' ✓ En Mi lista':' · Te falta');
+     ingList.appendChild(li);
+   });
+   const stepTitle=document.createElement('strong');stepTitle.textContent='Preparación';
+   const steps=document.createElement('ol');
+   (Array.isArray(recipe.steps)?recipe.steps:[]).forEach(step=>{const li=document.createElement('li');li.textContent=String(step);steps.appendChild(li);});
+   body.append(ingTitle,ingList,stepTitle,steps);
+   if(missing.length){
+     const add=document.createElement('button');add.type='button';add.className='recipe-add-missing';add.textContent='Añadir ingredientes que faltan a Mi lista';
+     add.onclick=()=>{missing.forEach(name=>addItem(String(name),'Lidl'));alert('He añadido '+missing.length+' ingredientes a tu lista de Lidl.');};
+     body.appendChild(add);
+   }else{const ready=document.createElement('p');ready.className='recipe-ready';ready.textContent='¡Tienes todos los ingredientes de esta receta en tu lista!';body.appendChild(ready);}
+   details.appendChild(body);card.appendChild(details);host.appendChild(card);
  });
 }
-function normaliseRecipeName(value){
- return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('es').trim();
+async function generateRecipes(){
+ const button=$('refreshRecipes');
+ const pending=state.items.filter(item=>!item.done);
+ if(!pending.length){alert('Primero añade productos a «Mi lista» y después genera tus recetas.');return;}
+ if(button){button.disabled=true;button.textContent='Generando tus 20 recetas…';}
+ const note=$('recipeWeekNote');
+ if(note)note.textContent='Estamos preparando recetas con los productos de tu lista. Puede tardar unos segundos…';
+ try{
+   const response=await fetch(CATEGORY_SYNC_URL+'/recipes',{
+     method:'POST',
+     headers:{'Content-Type':'application/json'},
+     body:JSON.stringify({items:pending.map(item=>({name:item.name,qty:item.qty,shop:item.shop}))})
+   });
+   const result=await response.json();
+   if(!response.ok)throw new Error(result.error||'No se pudieron generar las recetas.');
+   if(!Array.isArray(result.comidas)||!Array.isArray(result.cenas)||result.comidas.length<10||result.cenas.length<10)throw new Error('La respuesta no contiene las 10 comidas y las 10 cenas. Inténtalo otra vez.');
+   generatedRecipes={comidas:result.comidas.slice(0,10),cenas:result.cenas.slice(0,10),generatedAt:new Date().toISOString()};
+   localStorage.setItem(RECIPE_STORAGE_KEY,JSON.stringify(generatedRecipes));
+   renderRecipes();
+ }catch(error){
+   if(note)note.textContent='No se han podido generar las recetas.';
+   alert('No he podido generar las recetas: '+(error.message||'Error de conexión')+'\\n\\nComprueba la conexión e inténtalo de nuevo.');
+ }finally{
+   if(button){button.disabled=false;button.textContent='↻ Actualizar recetas';}
+ }
 }
 
 function render(){
@@ -430,7 +411,7 @@ $('import').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let data
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));
 render();
 
-document.querySelectorAll('[data-recipe-type]').forEach(button=>button.addEventListener('click',()=>{recipeType=button.dataset.recipeType;document.querySelectorAll('[data-recipe-type]').forEach(b=>b.classList.toggle('active',b===button));renderRecipes();}));
+document.querySelectorAll('[data-recipe-type]').forEach(button=>button.addEventListener('click',()=>{recipeType=button.dataset.recipeType;document.querySelectorAll('[data-recipe-type]').forEach(b=>b.classList.toggle('active',b===button));renderRecipes();}));\n$('refreshRecipes').addEventListener('click',generateRecipes);
 $('catalogSearch').addEventListener('input',render);
 // Categorias visuales desplegables
 const categoryArt = {
