@@ -391,6 +391,9 @@ document.querySelectorAll('#catalog .catalog-category').forEach(section => {
     }
 
     #category-product-page .catalog-letter {
+      display: block !important;
+      visibility: visible !important;
+      opacity: 1 !important;
       grid-column: 1 / -1 !important;
       margin: 14px 0 2px !important;
       padding: 7px 10px !important;
@@ -474,6 +477,22 @@ document.querySelectorAll('#catalog .catalog-category').forEach(section => {
       button.onclick = () => {
         const currentProducts = section.querySelector('.catalog');
         if (!currentProducts) return;
+
+        // Reconstruir los separadores al abrir, para que siempre estén presentes
+        // aunque otro diseño haya modificado el contenido del catálogo.
+        currentProducts.querySelectorAll('.catalog-letter').forEach(el => el.remove());
+        let previousLetter = '';
+        [...currentProducts.querySelectorAll(':scope > button')].forEach(productButton => {
+          const productName = productButton.textContent.trim();
+          const letter = Array.from(productName)[0]?.toLocaleUpperCase('es') || '#';
+          if (letter !== previousLetter) {
+            previousLetter = letter;
+            const label = document.createElement('h4');
+            label.className = 'catalog-letter';
+            label.textContent = letter;
+            currentProducts.insertBefore(label, productButton);
+          }
+        });
 
         const oldPage = document.getElementById('category-product-page');
         if (oldPage) oldPage.remove();
