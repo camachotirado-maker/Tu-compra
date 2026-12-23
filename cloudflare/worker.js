@@ -99,7 +99,7 @@ export default {
         "Clasifica cada receta con el campo level, usando exactamente uno de estos valores: Fácil, Medio o Alto. En las 10 comidas genera exactamente 3 Fácil, 4 Medio y 3 Alto; repite esa misma distribución en las 10 cenas. Fácil: técnicas básicas y pocos pasos. Medio: varias tareas o técnicas sencillas. Alto: elaboración más exigente, varias preparaciones o técnicas, sin ingredientes raros ni dificultad artificial. No llames Alto a una receta solo por llevar mucho tiempo. Incluye tiempo razonable, 5 a 8 ingredientes por receta y solo 3 o 4 pasos breves, claros y seguros. Mantén cada receta concisa para que quepan las 20.",
         "Incluye los ingredientes que falten para que la aplicación pueda señalarlos como pendientes de compra.",
         "No repitas recetas. Responde solo con JSON válido, sin Markdown.",
-        single ? "Tipo de plato: " + mealType + ". Mantén el nivel " + String(body.level || "Medio") + " de la receta sustituida. Receta que debes evitar: " + String(body.avoid || "").slice(0,120) : "",
+        single ? "Tipo de plato: " + mealType + ". El nivel solicitado es OBLIGATORIAMENTE " + (["Fácil","Medio","Alto"].includes(String(body.level)) ? String(body.level) : "Medio") + ". La receta debe tener una dificultad real acorde: Fácil = preparación sencilla, técnicas básicas y máximo 3 pasos simples; Medio = varias tareas o técnicas domésticas y 3-4 pasos; Alto = elaboración más trabajada, varias preparaciones o técnicas culinarias y 3-4 pasos. No cambies el nivel solicitado ni lo elijas por tu cuenta. Devuelve una receta NUEVA, con nombre y plato claramente distintos; no repitas ni adaptes la receta anterior. Receta anterior PROHIBIDA: " + String(body.avoid || "").slice(0,120) + ". Si el nombre o el plato coincide con el anterior, genera otro plato distinto." : "",
         "Productos de la lista de compra: " + JSON.stringify(cleanItems),
         "Estructura JSON exacta: " + JSON.stringify(schema)
       ].filter(Boolean).join("\\n");
@@ -124,7 +124,11 @@ export default {
         const cleanRecipe = recipe => ({ name: String(recipe && recipe.name || "Receta"), level: ["Fácil","Medio","Alto"].includes(String(recipe && recipe.level || "")) ? String(recipe.level) : "Medio", time: String(recipe && recipe.time || "40 min"), serves: 5, ingredients: Array.isArray(recipe && recipe.ingredients) ? recipe.ingredients.map(String).slice(0,30) : [], steps: Array.isArray(recipe && recipe.steps) ? recipe.steps.map(String).slice(0,15) : [] });
         if (single) {
           if (!parsed.recipe || !Array.isArray(parsed.recipe.ingredients) || !Array.isArray(parsed.recipe.steps)) return json({ error: "La IA no ha devuelto una receta completa." }, 502, origin);
-          return json({ recipe: cleanRecipe(parsed.recipe) }, 200, origin);
+          const newRecipe = cleanRecipe(parsed.recipe);
+          const requestedLevel = ["Fácil","Medio","Alto"].includes(String(body.level)) ? String(body.level) : "Medio";
+          if (newRecipe.name.trim().toLocaleLowerCase("es") === String(body.avoid || "").trim().toLocaleLowerCase("es")) return json({ error: "La IA ha repetido la receta anterior. Pulsa «Cambiar receta» otra vez para obtener un plato diferente." }, 502, origin);
+          if (newRecipe.level !== requestedLevel) return json({ error: "La IA no ha respetado el nivel " + requestedLevel + ". Pulsa «Cambiar receta» otra vez." }, 502, origin);
+          return json({ recipe: newRecipe }, 200, origin);
         }
         if (!Array.isArray(parsed.comidas) || !Array.isArray(parsed.cenas) || parsed.comidas.length < 10 || parsed.cenas.length < 10) return json({ error: "La IA no ha devuelto las 20 recetas completas. Pulsa actualizar para intentarlo otra vez." }, 502, origin);
         return json({ comidas: parsed.comidas.slice(0,10).map(cleanRecipe), cenas: parsed.cenas.slice(0,10).map(cleanRecipe) }, 200, origin);
