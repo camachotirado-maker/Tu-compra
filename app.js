@@ -105,6 +105,60 @@ function changeProductCategory(p){
     saveSharedCategory(p,next);
   }catch(e){alert('No se pudo guardar el cambio en este dispositivo.');}
 }
+
+const recipeIdeas = [
+ {type:'comida',name:'Pollo con arroz y verduras',time:'35 min',serves:2,ingredients:['Pechuga de pollo','Arroz redondo','Pimiento verde','Zanahorias','Cebolla'],steps:['Corta el pollo y las verduras en trozos pequeños.','Sofríe la cebolla, el pimiento y la zanahoria con un poco de aceite.','Añade el pollo y dóralo. Incorpora el arroz y el doble de agua o caldo.','Cocina a fuego suave hasta que el arroz esté tierno.']},
+ {type:'comida',name:'Pasta con tomate y atún',time:'20 min',serves:2,ingredients:['Macarrones','Tomate frito','Atún en aceite','Cebolla'],steps:['Cuece la pasta siguiendo las indicaciones del paquete.','Sofríe un poco de cebolla picada.','Añade el tomate y el atún escurrido; cocina unos minutos.','Mezcla con la pasta y sirve.']},
+ {type:'comida',name:'Lentejas con verduras',time:'40 min',serves:3,ingredients:['Lentejas','Patatas','Zanahorias','Cebolla','Pimiento verde'],steps:['Enjuaga las lentejas si son secas y prepara las verduras troceadas.','Pon todo en una olla con agua, aceite y una pizca de sal.','Cuece a fuego medio hasta que las lentejas y las patatas estén tiernas.','Ajusta de sal y deja reposar unos minutos.']},
+ {type:'comida',name:'Merluza al horno con patatas',time:'35 min',serves:2,ingredients:['Merluza','Patatas','Cebolla','Limones'],steps:['Corta las patatas y la cebolla en rodajas finas.','Colócalas en una fuente con aceite y hornea 15 minutos a 190 °C.','Añade la merluza, unas rodajas de limón y sal.','Hornea otros 12-15 minutos, hasta que el pescado esté hecho.']},
+ {type:'comida',name:'Garbanzos salteados con espinacas',time:'20 min',serves:2,ingredients:['Garbanzos','Espinacas','Ajo','Cebolla'],steps:['Pica el ajo y la cebolla y sofríelos con aceite.','Añade las espinacas y cocina hasta que reduzcan.','Incorpora los garbanzos escurridos y saltea 5-7 minutos.','Prueba y ajusta de sal y especias.']},
+ {type:'cena',name:'Tortilla de patatas',time:'30 min',serves:2,ingredients:['Huevos tamaño L','Patatas','Cebolla'],steps:['Pela y corta las patatas y la cebolla en láminas finas.','Cocínalas a fuego medio-bajo en aceite hasta que estén tiernas.','Bate los huevos, mezcla con las patatas escurridas y cuaja la tortilla por ambos lados.']},
+ {type:'cena',name:'Ensalada completa de atún',time:'15 min',serves:2,ingredients:['Lechuga','Tomate','Atún en aceite','Huevos tamaño M','Maíz dulce'],steps:['Lava y corta la lechuga y el tomate.','Cuece los huevos durante unos 10 minutos y córtalos.','Añade el atún escurrido y el maíz.','Aliña con aceite, vinagre y sal.']},
+ {type:'cena',name:'Calabacines rellenos de carne',time:'35 min',serves:2,ingredients:['Calabacín','Carne picada de ternera','Tomate triturado','Cebolla','Queso rallado'],steps:['Parte los calabacines por la mitad y vacía un poco el centro.','Hornea las mitades 10 minutos a 190 °C.','Sofríe cebolla, la pulpa picada y la carne; añade tomate.','Rellena los calabacines, cubre con queso y gratina.']},
+ {type:'cena',name:'Salmón con brócoli',time:'25 min',serves:2,ingredients:['Salmón','Brócoli','Limones'],steps:['Separa el brócoli en ramilletes y cuécelo al vapor o en agua.','Coloca el salmón en una bandeja, añade limón, aceite y sal.','Hornea a 190 °C unos 12-15 minutos, según el grosor.','Sirve con el brócoli.']},
+ {type:'cena',name:'Revuelto de champiñones',time:'15 min',serves:2,ingredients:['Huevos tamaño M','Champiñones','Ajo','Cebolla'],steps:['Lamina los champiñones y pica el ajo y la cebolla.','Saltea todo con un poco de aceite hasta que los champiñones pierdan el agua.','Bate los huevos, añádelos y remueve a fuego suave hasta que cuajen.']},
+ {type:'cena',name:'Tostadas de aguacate y huevo',time:'10 min',serves:2,ingredients:['Pan integral','Aguacate','Huevos tamaño M','Tomate'],steps:['Tuesta el pan.','Machaca el aguacate con unas gotas de limón y una pizca de sal.','Prepara los huevos a la plancha o cocidos.','Reparte el aguacate y el huevo sobre las tostadas y acompaña con tomate.']}
+];
+let recipeType='comida';
+function renderRecipes(){
+ const host=$('recipeResults');if(!host)return;
+ const known=new Set(state.items.map(x=>normaliseRecipeName(x.name)));
+ host.innerHTML='';
+ const recipes=recipeIdeas.filter(r=>r.type===recipeType).slice().sort((a,b)=>{
+   const score=r=>r.ingredients.filter(i=>known.has(normaliseRecipeName(i))).length;
+   return score(b)-score(a);
+ });
+ recipes.forEach(recipe=>{
+   const matches=recipe.ingredients.filter(i=>known.has(normaliseRecipeName(i)));
+   const missing=recipe.ingredients.filter(i=>!known.has(normaliseRecipeName(i)));
+   const card=document.createElement('article');card.className='recipe-card';
+   const details=document.createElement('details');
+   const summary=document.createElement('summary');
+   const heading=document.createElement('strong');heading.textContent=recipe.name;
+   const meta=document.createElement('span');meta.className='recipe-meta';meta.textContent='⏱ '+recipe.time+' · '+recipe.serves+' personas';
+   const status=document.createElement('span');status.className='recipe-match';status.textContent=matches.length+' de '+recipe.ingredients.length+' ingredientes en tu lista';
+   summary.append(heading,meta,status);details.appendChild(summary);
+   const body=document.createElement('div');body.className='recipe-detail';
+   const ingTitle=document.createElement('strong');ingTitle.textContent='Ingredientes';
+   const ingList=document.createElement('ul');
+   recipe.ingredients.forEach(ingredient=>{
+     const li=document.createElement('li');li.textContent=ingredient+(known.has(normaliseRecipeName(ingredient))?' ✓':' · te falta');ingList.appendChild(li);
+   });
+   const stepTitle=document.createElement('strong');stepTitle.textContent='Preparación';
+   const steps=document.createElement('ol');recipe.steps.forEach(step=>{const li=document.createElement('li');li.textContent=step;steps.appendChild(li);});
+   body.append(ingTitle,ingList,stepTitle,steps);
+   if(missing.length){
+     const add=document.createElement('button');add.type='button';add.className='recipe-add-missing';add.textContent='Añadir ingredientes que faltan a Mi lista';
+     add.onclick=()=>{missing.forEach(name=>addItem(name,'Lidl'));alert('He añadido '+missing.length+' ingredientes a tu lista de Lidl.');};
+     body.appendChild(add);
+   }else{const ready=document.createElement('p');ready.className='recipe-ready';ready.textContent='¡Tienes todos los ingredientes de esta receta en tu lista!';body.appendChild(ready);}
+   details.appendChild(body);card.appendChild(details);host.appendChild(card);
+ });
+}
+function normaliseRecipeName(value){
+ return String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLocaleLowerCase('es').trim();
+}
+
 function render(){
 const term=($('catalogSearch')?.value||'').trim().toLocaleLowerCase('es');
 const shown=initialCatalog.filter(p=>(p.name+' '+p.category+' '+p.brand).toLocaleLowerCase('es').includes(term));
@@ -185,6 +239,7 @@ const pending=state.items.filter(x=>!x.done);let sums={Lidl:0,Mercadona:0},known
 pending.forEach(it=>{['Lidl','Mercadona'].forEach(shop=>{if(it.shop==='Ambos'||it.shop===shop){let p=state.prices[it.name]||{};if(p[shop]!==undefined&&p[shop]!==''&&Number.isFinite(Number(p[shop]))){sums[shop]+=Number(p[shop])*it.qty;known[shop]++;}}});});
 $('summary').innerHTML='<div class="totals">Pendientes: '+pending.length+'<br>Lidl: '+sums.Lidl.toFixed(2)+' € ('+known.Lidl+' precios introducidos)<br>Mercadona: '+sums.Mercadona.toFixed(2)+' € ('+known.Mercadona+' precios introducidos)</div>';
 $('prices').innerHTML='';let names=[...new Set(state.items.map(x=>x.name))];if(!names.length) $('prices').textContent='Añade productos a tu lista para introducir sus precios.';names.forEach(name=>{let p=state.prices[name]||{};let row=document.createElement('div');row.className='price-row';let strong=document.createElement('strong');strong.textContent=name;row.appendChild(strong);['Lidl','Mercadona'].forEach(shop=>{let inp=document.createElement('input');inp.type='number';inp.min='0';inp.step='0.01';inp.placeholder=shop+' €';inp.setAttribute('aria-label',shop+' precio de '+name);inp.value=p[shop]??'';inp.onchange=()=>{state.prices[name]=state.prices[name]||{};state.prices[name][shop]=inp.value;localStorage.setItem(KEY,JSON.stringify(state));render();};row.appendChild(inp);});$('prices').appendChild(row);});
+ renderRecipes();
 }
 
 // Crear y compartir archivos desde el propio móvil. Si Web Share no admite archivos,
@@ -327,6 +382,8 @@ $('export').onclick=()=>{let blob=new Blob([JSON.stringify(state,null,2)],{type:
 $('import').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let data=JSON.parse(await f.text());if(!Array.isArray(data.items)||!data.prices)throw Error();state=data;save();alert('Copia importada correctamente.');}catch{alert('No se ha podido leer esa copia.');}};
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));
 render();
+
+document.querySelectorAll('[data-recipe-type]').forEach(button=>button.addEventListener('click',()=>{recipeType=button.dataset.recipeType;document.querySelectorAll('[data-recipe-type]').forEach(b=>b.classList.toggle('active',b===button));renderRecipes();}));
 $('catalogSearch').addEventListener('input',render);
 // Categorias visuales desplegables
 const categoryArt = {
