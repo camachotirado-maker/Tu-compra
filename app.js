@@ -4,7 +4,7 @@ const KEY='tuCompra_local_v2';
 let state=JSON.parse(localStorage.getItem(KEY)||'null')||{items:[],prices:{}};
 const $=id=>document.getElementById(id);
 function save(){localStorage.setItem(KEY,JSON.stringify(state));render();}
-function addItem(name,shop='Ambos',qty=1){
+function addItem(name,shop='Lidl',qty=1){
 name=name.trim();if(!name)return;
 const sourceProduct=initialCatalog.find(p=>p.name.toLocaleLowerCase('es')===name.toLocaleLowerCase('es')&&p.shop===shop);
 if(sourceProduct && sourceProduct.price!==null && sourceProduct.price!==undefined && shop!=='Ambos'){
