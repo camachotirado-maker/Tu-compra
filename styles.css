@@ -38,3 +38,14 @@ footer{text-align:center;padding:20px}
   line-height: 1.25 !important;
   padding: 12px 10px !important;
 }
+
+/* Pestañas compactas para exportar la lista */
+.list-export-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:8px 0 16px}
+.export-tab-wrap{position:relative;min-width:0}
+.export-tab{width:100%;min-height:86px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:2px solid #c9dec5;border-radius:13px;background:#f4faf2;color:#245d37;padding:10px 6px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.export-tab[aria-expanded="true"]{background:#e2f1df;border-color:#78a875;box-shadow:0 0 0 2px #78a87522}
+.export-tab-icon{font-size:25px!important;line-height:1.1}
+.export-tab-hint{font-size:11px!important;font-weight:normal;color:#668064}
+.export-menu{position:absolute;z-index:20;top:calc(100% + 7px);left:0;right:0;padding:6px;background:#fff;border:1px solid #cbdcc7;border-radius:12px;box-shadow:0 5px 18px #0002;display:grid;gap:5px}
+.export-menu[hidden]{display:none}
+.export-menu button{width:100%;text-align:left;padding:11px 10px;border:0;border-radius:8px;background:#f5f8f3;color:#193d24}
