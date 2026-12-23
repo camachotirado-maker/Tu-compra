@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#287a45"><link rel="manifest" href="manifest.webmanifest"><title>Tu Compra ampliada</title><link rel="stylesheet" href="styles.css?v=24"></head>
+<meta name="theme-color" content="#287a45"><link rel="manifest" href="manifest.webmanifest"><title>Tu Compra ampliada</title><link rel="stylesheet" href="styles.css?v=25"></head>
 <body><header><h1>Tu Compra</h1><p>Organiza tu lista y compara Lidl y Mercadona</p></header>
 <main>
 <nav id="homeMenu" class="home-menu" aria-label="Menú principal">
@@ -8,6 +8,7 @@
 <button class="home-card list-card" type="button" data-open-page="page-list"><span class="home-card-title">Mi lista</span><span class="home-card-photo"><img src="https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=900&q=82" alt="" loading="eager"></span><span class="home-card-description">Añadir y organizar la compra</span><span class="home-card-arrow">›</span></button>
 <button class="home-card prices-card" type="button" data-open-page="page-prices"><span class="home-card-title">Comparar precios</span><span class="home-card-photo"><img src="https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=900&q=82" alt="" loading="eager"></span><span class="home-card-description">Consulta Lidl y Mercadona</span><span class="home-card-arrow">›</span></button>
 <button class="home-card backup-card" type="button" data-open-page="page-backup"><span class="home-card-title">Copia de seguridad</span><span class="home-card-photo"><img src="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=900&q=82" alt="" loading="eager"></span><span class="home-card-description">Exportar o importar tus datos</span><span class="home-card-arrow">›</span></button>
+<button class="home-card recipes-card" type="button" data-open-page="page-recipes"><span class="home-card-title">Recetas</span><span class="home-card-photo"><img src="https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=900&q=82" alt="" loading="eager"></span><span class="home-card-description">Ideas para comidas y cenas con tu compra</span><span class="home-card-arrow">›</span></button>
 </nav>
 <section id="page-supermarkets" class="app-page" hidden><button class="page-back" type="button" data-go-home>← Inicio</button>
 <section class="panel"><h2>Productos habituales</h2><p class="hint">Toca un producto para añadirlo a tu lista.</p><input id="catalogSearch" placeholder="Buscar entre los productos..." aria-label="Buscar productos"><p id="catalogCount" class="hint"></p><div id="catalog" class="catalog"></div></section>
@@ -38,6 +39,7 @@
 </div>
 <button id="printList" type="button" hidden aria-hidden="true">Imprimir lista PDF</button><div id="summary"></div><div id="items"></div></section>
 </section>
+<section id="page-recipes" class="app-page" hidden><button class="page-back" type="button" data-go-home>← Inicio</button><section class="panel"><h2>Recetas con tu compra</h2><p class="hint">Te proponemos ideas según los productos que tienes añadidos a Mi lista. Las recetas con más coincidencias aparecen primero.</p><div class="recipe-tabs"><button type="button" data-recipe-type="comida" class="active">🍽️ Comidas</button><button type="button" data-recipe-type="cena">🌙 Cenas</button></div><div id="recipeResults" class="recipe-results"></div></section></section>
 <section id="page-prices" class="app-page" hidden><button class="page-back" type="button" data-go-home>← Inicio</button>
 <section class="panel"><h2>Comparar precios</h2><p class="hint">Introduce los precios que veas en cada tienda. No vienen precargados porque cambian según la fecha y la tienda.</p><div id="prices"></div></section>
 </section>
@@ -45,7 +47,7 @@
 <section class="panel"><h2>Copia de seguridad</h2><button id="export">Exportar copia</button><label class="file"><strong>Importar copia</strong><input id="import" type="file" accept="application/json"></label></section>
 </section>
 </main><footer>Los precios son orientativos solo cuando los introduces tú. Los productos y la lista se guardan en este móvil.</footer>
-<script src="app.js?v=44"></script><script>
+<script src="app.js?v=45"></script><script>
 (() => {
  const menu=document.getElementById('homeMenu');
  const pages=[...document.querySelectorAll('.app-page')];
