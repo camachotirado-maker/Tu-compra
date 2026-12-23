@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#287a45"><link rel="manifest" href="manifest.webmanifest"><title>Tu Compra ampliada</title><link rel="stylesheet" href="styles.css?v=13"></head>
+<meta name="theme-color" content="#287a45"><link rel="manifest" href="manifest.webmanifest"><title>Tu Compra ampliada</title><link rel="stylesheet" href="styles.css?v=14"></head>
 <body><header><h1>Tu Compra</h1><p>Organiza tu lista y compara Lidl y Mercadona</p></header>
 <main>
 <section class="panel"><h2>Productos habituales</h2><p class="hint">Toca un producto para añadirlo a tu lista.</p><input id="catalogSearch" placeholder="Buscar entre los productos..." aria-label="Buscar productos"><p id="catalogCount" class="hint"></p><div id="catalog" class="catalog"></div></section>
@@ -14,7 +14,7 @@
     <button class="export-tab" id="pdfExportTab" type="button" aria-expanded="false"><span class="export-tab-icon">📄</span><span>PDF</span></button>
     <div class="export-menu" id="pdfExportMenu" hidden>
       <button type="button" data-export-action="print-pdf">🖨️ Imprimir</button>
-      <button type="button" data-export-action="download-pdf">⬇️ Descargar</button>
+      <button type="button" data-export-action="download-pdf"><svg class="download-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 20h16"></path></svg> Descargar</button>
       <button type="button" data-export-action="share-pdf"><svg class="share-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.7 10.6 15.3 6.4M8.7 13.4l6.6 4.2"></path></svg> Compartir</button>
     </div>
   </div>
@@ -22,7 +22,7 @@
     <button class="export-tab" id="imageExportTab" type="button" aria-expanded="false"><span class="export-tab-icon">🖼️</span><span>Imagen</span></button>
     <div class="export-menu" id="imageExportMenu" hidden>
       <button type="button" data-export-action="print-image">🖨️ Imprimir</button>
-      <button type="button" data-export-action="download-image">⬇️ Descargar</button>
+      <button type="button" data-export-action="download-image"><svg class="download-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 20h16"></path></svg> Descargar</button>
       <button type="button" data-export-action="share-image"><svg class="share-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.7 10.6 15.3 6.4M8.7 13.4l6.6 4.2"></path></svg> Compartir</button>
     </div>
   </div>
