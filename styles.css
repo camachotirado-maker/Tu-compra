@@ -113,7 +113,7 @@ footer{text-align:center;padding:20px}
 /* Mi lista separada por supermercado */
 .shop-list-section{margin:18px 0 22px;padding:13px;border:1px solid #dce8d8;border-radius:13px;background:#fbfdfb}
 .shop-list-heading{margin:0 0 12px;padding:11px 12px;border-radius:10px;background:#eaf3ec;color:#245d37;font-size:19px;font-weight:800}
-.shop-list-mercadona .shop-list-heading{background:#fff0ed;color:#9b3028}
+.shop-list-mercadona .shop-list-heading{background:#e8f2e8;color:#356b3f}
 .shop-list-empty{margin:8px 4px 12px;color:#687568;font-size:14px}
 .shop-list-section .item-category h4{margin:12px 0 5px;padding:7px 9px;border-left:3px solid #b7d5b2;background:#fff;border-radius:6px;color:#344b37}
 .shop-list-section .item{background:#fff;padding:10px 8px;border-radius:7px;margin:4px 0}
