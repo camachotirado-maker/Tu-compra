@@ -90,16 +90,16 @@ export default {
       const single = mode === "single";
       const family = mode === "family" || body.recipeMode === "family";
       const mealType = body.mealType === "cena" ? "cena" : "comida";
-      const schema = single ? { recipe: { name: "nombre", time: "40 min", serves: 5, ingredients: ["cantidad e ingrediente"], steps: ["paso detallado"] } } : { comidas: [{ name: "nombre", time: "40 min", serves: 5, ingredients: ["cantidad e ingrediente"], steps: ["paso detallado"] }], cenas: [{ name: "nombre", time: "30 min", serves: 5, ingredients: ["cantidad e ingrediente"], steps: ["paso detallado"] }] };
+      const schema = single ? { recipe: { name: "nombre", level: "Fácil|Medio|Alto", time: "40 min", serves: 5, ingredients: ["cantidad e ingrediente"], steps: ["paso detallado"] } } : { comidas: [{ name: "nombre", level: "Fácil|Medio|Alto", time: "40 min", serves: 5, ingredients: ["cantidad e ingrediente"], steps: ["paso detallado"] }], cenas: [{ name: "nombre", level: "Fácil|Medio|Alto", time: "30 min", serves: 5, ingredients: ["cantidad e ingrediente"], steps: ["paso detallado"] }] };
       const prompt = [
         "Eres un cocinero experto en cocina casera española, económica, saludable y variada.",
         single ? "Genera UNA receta nueva para sustituir la receta indicada. No repitas el plato ni hagas una variación superficial." : "Genera exactamente 10 recetas diferentes para comidas y 10 para cenas.",
         family ? "Es un recetario familiar variado: reparte guisos, verduras, carnes, pescados, arroces, pastas, legumbres y platos al horno." : "Prioriza aprovechar los productos de la lista y mantén variedad real: guisos, verduras, carnes, pescados, arroces, pastas, legumbres y platos al horno.",
         "Todas las cantidades deben ser para EXACTAMENTE 5 personas. Especifica cantidades y unidades en cada ingrediente.",
-        "Incluye tiempo razonable, 5 a 8 ingredientes por receta y solo 3 o 4 pasos breves, claros y seguros. Mantén cada receta concisa para que quepan las 20.",
+        "Clasifica cada receta con el campo level, usando exactamente uno de estos valores: Fácil, Medio o Alto. En las 10 comidas genera exactamente 3 Fácil, 4 Medio y 3 Alto; repite esa misma distribución en las 10 cenas. Fácil: técnicas básicas y pocos pasos. Medio: varias tareas o técnicas sencillas. Alto: elaboración más exigente, varias preparaciones o técnicas, sin ingredientes raros ni dificultad artificial. No llames Alto a una receta solo por llevar mucho tiempo. Incluye tiempo razonable, 5 a 8 ingredientes por receta y solo 3 o 4 pasos breves, claros y seguros. Mantén cada receta concisa para que quepan las 20.",
         "Incluye los ingredientes que falten para que la aplicación pueda señalarlos como pendientes de compra.",
         "No repitas recetas. Responde solo con JSON válido, sin Markdown.",
-        single ? "Tipo de plato: " + mealType + ". Receta que debes evitar: " + String(body.avoid || "").slice(0,120) : "",
+        single ? "Tipo de plato: " + mealType + ". Mantén el nivel " + String(body.level || "Medio") + " de la receta sustituida. Receta que debes evitar: " + String(body.avoid || "").slice(0,120) : "",
         "Productos de la lista de compra: " + JSON.stringify(cleanItems),
         "Estructura JSON exacta: " + JSON.stringify(schema)
       ].filter(Boolean).join("\\n");
@@ -121,7 +121,7 @@ export default {
         let parsed;
         try { parsed = JSON.parse(output); }
         catch { return json({ error: "La IA devolvió una respuesta incompleta o no válida. Inténtalo de nuevo." }, 502, origin); }
-        const cleanRecipe = recipe => ({ name: String(recipe && recipe.name || "Receta"), time: String(recipe && recipe.time || "40 min"), serves: 5, ingredients: Array.isArray(recipe && recipe.ingredients) ? recipe.ingredients.map(String).slice(0,30) : [], steps: Array.isArray(recipe && recipe.steps) ? recipe.steps.map(String).slice(0,15) : [] });
+        const cleanRecipe = recipe => ({ name: String(recipe && recipe.name || "Receta"), level: ["Fácil","Medio","Alto"].includes(String(recipe && recipe.level || "")) ? String(recipe.level) : "Medio", time: String(recipe && recipe.time || "40 min"), serves: 5, ingredients: Array.isArray(recipe && recipe.ingredients) ? recipe.ingredients.map(String).slice(0,30) : [], steps: Array.isArray(recipe && recipe.steps) ? recipe.steps.map(String).slice(0,15) : [] });
         if (single) {
           if (!parsed.recipe || !Array.isArray(parsed.recipe.ingredients) || !Array.isArray(parsed.recipe.steps)) return json({ error: "La IA no ha devuelto una receta completa." }, 502, origin);
           return json({ recipe: cleanRecipe(parsed.recipe) }, 200, origin);
