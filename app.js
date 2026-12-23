@@ -482,14 +482,15 @@ document.querySelectorAll('#catalog .catalog-category').forEach(section => {
         // aunque otro diseño haya modificado el contenido del catálogo.
         currentProducts.querySelectorAll('.catalog-letter').forEach(el => el.remove());
         let previousLetter = '';
-        [...currentProducts.querySelectorAll(':scope > button')].forEach(productButton => {
+        Array.from(currentProducts.children).filter(el => el.tagName === 'BUTTON').forEach(productButton => {
           const productName = productButton.textContent.trim();
           const letter = Array.from(productName)[0]?.toLocaleUpperCase('es') || '#';
           if (letter !== previousLetter) {
             previousLetter = letter;
-            const label = document.createElement('h4');
+            const label = document.createElement('div');
             label.className = 'catalog-letter';
             label.textContent = letter;
+            label.setAttribute('style', 'display:block!important;grid-column:1/-1!important;width:100%!important;box-sizing:border-box!important;margin:14px 0 2px!important;padding:8px 12px!important;border-radius:9px!important;background:#d5e5d0!important;color:#23451f!important;font-size:20px!important;font-weight:800!important;line-height:1.4!important;visibility:visible!important;opacity:1!important;');
             currentProducts.insertBefore(label, productButton);
           }
         });
