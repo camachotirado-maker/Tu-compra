@@ -214,21 +214,29 @@ categoryNames.forEach(category=>{
       letterHeading.textContent = letter;
       group.appendChild(letterHeading);
     }
-    const productWrap=document.createElement('div');
-    productWrap.className='catalog-product-wrap';
-    productWrap.style.cssText='display:inline-flex;align-items:stretch;gap:4px;max-width:100%;';
     let b=document.createElement('button');
     b.textContent=p.name;
     b.title=p.category+(p.brand?' · '+p.brand:'');
-    b.onclick=()=>addItem(p.name,p.shop);
-    const moveButton=document.createElement('button');
-    moveButton.type='button';
-    moveButton.textContent='Mover';
-    moveButton.title='Mover '+p.name+' a otra categoría';
-    moveButton.style.cssText='font-size:12px;padding:6px 8px;background:#e8f2e5;border:1px solid #c5d9bd;border-radius:8px;color:#29452a;white-space:nowrap;';
-    moveButton.onclick=e=>{e.preventDefault();e.stopPropagation();changeProductCategory(p);};
-    productWrap.append(b,moveButton);
-    group.appendChild(productWrap);
+    let holdTimer=null;
+    let held=false;
+    const stopHold=()=>{if(holdTimer){clearTimeout(holdTimer);holdTimer=null;}};
+    b.addEventListener('pointerdown',()=>{
+      held=false;
+      stopHold();
+      holdTimer=setTimeout(()=>{
+        holdTimer=null;
+        held=true;
+        changeProductCategory(p);
+      },550);
+    });
+    ['pointerup','pointercancel'].forEach(eventName=>b.addEventListener(eventName,stopHold));
+    b.addEventListener('contextmenu',e=>{
+      e.preventDefault();
+      stopHold();
+      if(!held){held=true;changeProductCategory(p);}
+    });
+    b.onclick=()=>{if(held){held=false;return;}addItem(p.name,p.shop);};
+    group.appendChild(b);
   });
   section.appendChild(group);
   $('catalog').appendChild(section);
@@ -715,8 +723,7 @@ document.querySelectorAll('#catalog .catalog-category').forEach(section => {
     }
 
     #category-product-page .catalog-letter-group[hidden],
-    #category-product-page .catalog-letter-products > button[hidden],
-    .catalog-letter-products > .catalog-product-wrap[hidden] {
+    #category-product-page .catalog-letter-products > button[hidden] {
       display: none !important;
     }
 
@@ -807,13 +814,13 @@ document.querySelectorAll('#catalog .catalog-category').forEach(section => {
 
         // Agrupar los productos en bloques independientes por inicial.
         // Así las letras no dependen de la cuadrícula general de productos.
-        const productButtons = Array.from(currentProducts.children).filter(node => node.matches('button, .catalog-product-wrap'));
+        const productButtons = Array.from(currentProducts.querySelectorAll(':scope > button'));
         currentProducts.innerHTML = '';
         currentProducts.classList.add('catalog-letter-list');
         let previousLetter = '';
         let letterProducts = null;
         productButtons.forEach(productButton => {
-          const productName = (productButton.matches('.catalog-product-wrap') ? productButton.querySelector('button') : productButton)?.textContent.trim() || '';
+          const productName = productButton.textContent.trim();
           const letter = Array.from(productName)[0]?.toLocaleUpperCase('es') || '#';
           if (letter !== previousLetter) {
             previousLetter = letter;
@@ -866,12 +873,11 @@ document.querySelectorAll('#catalog .catalog-category').forEach(section => {
           const query = normalizeSearch(categorySearch.value);
           let visibleCount = 0;
           currentProducts.querySelectorAll('.catalog-letter-group').forEach(letterGroup => {
-            const buttons = Array.from(letterGroup.querySelectorAll('.catalog-letter-products > button, .catalog-letter-products > .catalog-product-wrap'));
+            const buttons = Array.from(letterGroup.querySelectorAll('.catalog-letter-products > button'));
             let groupCount = 0;
-            buttons.forEach(productNode => {
-              const productButton = productNode.matches('.catalog-product-wrap') ? productNode.querySelector('button') : productNode;
-              const matches = !!productButton && (!query || normalizeSearch(productButton.textContent).includes(query));
-              productNode.hidden = !matches;
+            buttons.forEach(productButton => {
+              const matches = !query || normalizeSearch(productButton.textContent).includes(query);
+              productButton.hidden = !matches;
               if (matches) { visibleCount++; groupCount++; }
             });
             letterGroup.hidden = groupCount === 0;
