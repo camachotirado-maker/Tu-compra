@@ -220,7 +220,7 @@ categoryNames.forEach(category=>{
     let holdTimer=null;
     let held=false;
     const stopHold=()=>{if(holdTimer){clearTimeout(holdTimer);holdTimer=null;}};
-    b.addEventListener('pointerdown',()=>{
+    const startProductHold=()=>{
       held=false;
       stopHold();
       holdTimer=setTimeout(()=>{
@@ -228,8 +228,11 @@ categoryNames.forEach(category=>{
         held=true;
         changeProductCategory(p);
       },300);
-    });
-    ['pointerup','pointercancel'].forEach(eventName=>b.addEventListener(eventName,stopHold));
+    };
+    b.addEventListener('pointerdown',startProductHold);
+    // Respaldo táctil para móviles Android que no mantienen el evento pointer.
+    b.addEventListener('touchstart',startProductHold,{passive:true});
+    ['pointerup','pointercancel','touchend','touchcancel','pointerleave'].forEach(eventName=>b.addEventListener(eventName,stopHold));
     b.addEventListener('contextmenu',e=>{
       e.preventDefault();
       stopHold();
