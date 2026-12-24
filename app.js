@@ -1049,6 +1049,14 @@ cargarCatalogosSupermercados();
     html body #catalog .category-art {
       font-size: 0 !important;
     }
+    /* Evita que Android seleccione el texto al mantener pulsado un producto. */
+    html body #catalog button,
+    html body #category-product-page .catalog button {
+      -webkit-user-select: none !important;
+      user-select: none !important;
+      -webkit-touch-callout: none !important;
+      touch-action: manipulation;
+    }
     html body #category-product-page .catalog button,
     html body #category-product-page .back-category,
     html body #catalog .catalog-category h3 button {
