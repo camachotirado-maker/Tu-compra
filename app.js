@@ -222,7 +222,7 @@ categoryNames.forEach(category=>{
     moveAction.className='move-product-action';
     moveAction.textContent='↗ Mover';
     moveAction.setAttribute('aria-label','Mover '+p.name+' a otra categoría');
-    moveAction.style.cssText='display:block;width:max-content;max-width:100%;margin:7px auto 0;padding:5px 12px;border-radius:8px;background:#e5f0e2;color:#245b32;font-size:13px;font-weight:700;line-height:1.2;cursor:pointer;touch-action:manipulation;';
+    moveAction.style.cssText='display:block;width:100%;box-sizing:border-box;margin:16px auto 4px;padding:11px 14px;border:1px solid #9fbea0;border-radius:10px;background:#eaf3e8;color:#245b32;font-size:14px;font-weight:700;line-height:1.3;text-align:center;cursor:pointer;touch-action:manipulation;';
     b.appendChild(moveAction);
     b.onclick=e=>{
       if(e.target.closest('.move-product-action')){
