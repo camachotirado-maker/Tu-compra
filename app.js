@@ -750,10 +750,10 @@ document.querySelectorAll('#catalog .catalog-category').forEach(section => {
     }
     /* Colores con mayor prioridad que el estilo general de botones del catálogo */
     #category-product-page .catalog .catalog-product-actions button.add-product-action {
-      border:2px solid #5f9f70 !important;
-      background-color:#5f9f70 !important;
+      border:2px solid #d5e5d0 !important;
+      background-color:#d5e5d0 !important;
       background-image:none !important;
-      color:#fff !important;
+      color:#23451f !important;
       box-shadow:0 2px 5px #00000018 !important;
     }
     #category-product-page .catalog .catalog-product-actions button.move-product-action {
