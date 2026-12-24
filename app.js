@@ -805,13 +805,13 @@ document.querySelectorAll('#catalog .catalog-category').forEach(section => {
 
         // Agrupar los productos en bloques independientes por inicial.
         // Así las letras no dependen de la cuadrícula general de productos.
-        const productButtons = Array.from(currentProducts.querySelectorAll(':scope > button'));
+        const productButtons = Array.from(currentProducts.children).filter(node => node.matches('button, .catalog-product-wrap'));
         currentProducts.innerHTML = '';
         currentProducts.classList.add('catalog-letter-list');
         let previousLetter = '';
         let letterProducts = null;
         productButtons.forEach(productButton => {
-          const productName = productButton.textContent.trim();
+          const productName = (productButton.matches('.catalog-product-wrap') ? productButton.querySelector('button') : productButton)?.textContent.trim() || '';
           const letter = Array.from(productName)[0]?.toLocaleUpperCase('es') || '#';
           if (letter !== previousLetter) {
             previousLetter = letter;
@@ -864,11 +864,12 @@ document.querySelectorAll('#catalog .catalog-category').forEach(section => {
           const query = normalizeSearch(categorySearch.value);
           let visibleCount = 0;
           currentProducts.querySelectorAll('.catalog-letter-group').forEach(letterGroup => {
-            const buttons = Array.from(letterGroup.querySelectorAll('.catalog-letter-products > button'));
+            const buttons = Array.from(letterGroup.querySelectorAll('.catalog-letter-products > button, .catalog-letter-products > .catalog-product-wrap'));
             let groupCount = 0;
-            buttons.forEach(productButton => {
-              const matches = !query || normalizeSearch(productButton.textContent).includes(query);
-              productButton.hidden = !matches;
+            buttons.forEach(productNode => {
+              const productButton = productNode.matches('.catalog-product-wrap') ? productNode.querySelector('button') : productNode;
+              const matches = !!productButton && (!query || normalizeSearch(productButton.textContent).includes(query));
+              productNode.hidden = !matches;
               if (matches) { visibleCount++; groupCount++; }
             });
             letterGroup.hidden = groupCount === 0;
