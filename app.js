@@ -232,7 +232,7 @@ categoryNames.forEach(category=>{
     b.addEventListener('pointerdown',startProductHold);
     // Respaldo táctil para móviles Android que no mantienen el evento pointer.
     b.addEventListener('touchstart',startProductHold,{passive:true});
-    ['pointerup','pointercancel','touchend','touchcancel','pointerleave'].forEach(eventName=>b.addEventListener(eventName,stopHold));
+    ['pointerup','pointercancel','touchend','touchcancel'].forEach(eventName=>b.addEventListener(eventName,stopHold));
     b.addEventListener('contextmenu',e=>{
       e.preventDefault();
       stopHold();
