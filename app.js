@@ -748,15 +748,20 @@ document.querySelectorAll('#catalog .catalog-category').forEach(section => {
       white-space:nowrap !important;
       touch-action:manipulation !important;
     }
-    #category-product-page .add-product-action {
-      border:1px solid #287a45 !important;
-      background:#287a45 !important;
+    /* Colores con mayor prioridad que el estilo general de botones del catálogo */
+    #category-product-page .catalog .catalog-product-actions button.add-product-action {
+      border:2px solid #287a45 !important;
+      background-color:#287a45 !important;
+      background-image:none !important;
       color:#fff !important;
+      box-shadow:0 2px 5px #00000018 !important;
     }
-    #category-product-page .move-product-action {
-      border:1px solid #9fbea0 !important;
-      background:#eaf3e8 !important;
+    #category-product-page .catalog .catalog-product-actions button.move-product-action {
+      border:2px solid #9fbea0 !important;
+      background-color:#eaf3e8 !important;
+      background-image:none !important;
       color:#245b32 !important;
+      box-shadow:0 2px 5px #00000012 !important;
     }
     @media(max-width:380px) {
       #category-product-page .catalog-product-actions { grid-template-columns:1fr !important; }
