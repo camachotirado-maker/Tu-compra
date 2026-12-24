@@ -215,6 +215,7 @@ categoryNames.forEach(category=>{
       group.appendChild(letterHeading);
     }
     const productWrap=document.createElement('div');
+    productWrap.className='catalog-product-wrap';
     productWrap.style.cssText='display:inline-flex;align-items:stretch;gap:4px;max-width:100%;';
     let b=document.createElement('button');
     b.textContent=p.name;
