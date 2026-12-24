@@ -715,7 +715,8 @@ document.querySelectorAll('#catalog .catalog-category').forEach(section => {
     }
 
     #category-product-page .catalog-letter-group[hidden],
-    #category-product-page .catalog-letter-products > button[hidden] {
+    #category-product-page .catalog-letter-products > button[hidden],
+    .catalog-letter-products > .catalog-product-wrap[hidden] {
       display: none !important;
     }
 
