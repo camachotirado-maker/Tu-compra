@@ -214,29 +214,20 @@ categoryNames.forEach(category=>{
       letterHeading.textContent = letter;
       group.appendChild(letterHeading);
     }
+    const productWrap=document.createElement('div');
+    productWrap.style.cssText='display:inline-flex;align-items:stretch;gap:4px;max-width:100%;';
     let b=document.createElement('button');
     b.textContent=p.name;
     b.title=p.category+(p.brand?' · '+p.brand:'');
-    let holdTimer=null;
-    let held=false;
-    const stopHold=()=>{if(holdTimer){clearTimeout(holdTimer);holdTimer=null;}};
-    b.addEventListener('pointerdown',()=>{
-      held=false;
-      stopHold();
-      holdTimer=setTimeout(()=>{
-        holdTimer=null;
-        held=true;
-        changeProductCategory(p);
-      },550);
-    });
-    ['pointerup','pointercancel'].forEach(eventName=>b.addEventListener(eventName,stopHold));
-    b.addEventListener('contextmenu',e=>{
-      e.preventDefault();
-      stopHold();
-      if(!held){held=true;changeProductCategory(p);}
-    });
-    b.onclick=()=>{if(held){held=false;return;}addItem(p.name,p.shop);};
-    group.appendChild(b);
+    b.onclick=()=>addItem(p.name,p.shop);
+    const moveButton=document.createElement('button');
+    moveButton.type='button';
+    moveButton.textContent='Mover';
+    moveButton.title='Mover '+p.name+' a otra categoría';
+    moveButton.style.cssText='font-size:12px;padding:6px 8px;background:#e8f2e5;border:1px solid #c5d9bd;border-radius:8px;color:#29452a;white-space:nowrap;';
+    moveButton.onclick=e=>{e.preventDefault();e.stopPropagation();changeProductCategory(p);};
+    productWrap.append(b,moveButton);
+    group.appendChild(productWrap);
   });
   section.appendChild(group);
   $('catalog').appendChild(section);
