@@ -227,7 +227,7 @@ categoryNames.forEach(category=>{
         holdTimer=null;
         held=true;
         changeProductCategory(p);
-      },550);
+      },300);
     });
     ['pointerup','pointercancel'].forEach(eventName=>b.addEventListener(eventName,stopHold));
     b.addEventListener('contextmenu',e=>{
