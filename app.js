@@ -219,12 +219,22 @@ categoryNames.forEach(category=>{
     b.title=p.category+(p.brand?' · '+p.brand:'');
     let holdTimer=null;
     let held=false;
+    const stopHold=()=>{if(holdTimer){clearTimeout(holdTimer);holdTimer=null;}};
     b.addEventListener('pointerdown',()=>{
       held=false;
-      holdTimer=setTimeout(()=>{held=true;changeProductCategory(p);},650);
+      stopHold();
+      holdTimer=setTimeout(()=>{
+        holdTimer=null;
+        held=true;
+        changeProductCategory(p);
+      },550);
     });
-    ['pointerup','pointerleave','pointercancel'].forEach(eventName=>b.addEventListener(eventName,()=>clearTimeout(holdTimer)));
-    b.addEventListener('contextmenu',e=>{e.preventDefault();changeProductCategory(p);});
+    ['pointerup','pointercancel'].forEach(eventName=>b.addEventListener(eventName,stopHold));
+    b.addEventListener('contextmenu',e=>{
+      e.preventDefault();
+      stopHold();
+      if(!held){held=true;changeProductCategory(p);}
+    });
     b.onclick=()=>{if(held){held=false;return;}addItem(p.name,p.shop);};
     group.appendChild(b);
   });
