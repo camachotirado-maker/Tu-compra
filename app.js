@@ -700,6 +700,29 @@ document.querySelectorAll('#catalog .catalog-category').forEach(section => {
       font-weight: bold !important;
       font-size: 15px !important;
     }
+
+    /* Título encima de la fotografía en cada categoría */
+    #catalog .catalog-category h3 button {
+      flex-direction: column !important;
+      align-items: stretch !important;
+      justify-content: flex-start !important;
+      gap: 8px !important;
+      text-align: left !important;
+      padding: 10px !important;
+    }
+    #catalog .catalog-category h3 button > span:nth-child(2) {
+      order: 0 !important;
+      flex: none !important;
+      width: 100% !important;
+      text-align: left !important;
+      padding: 2px 2px 0 !important;
+    }
+    #catalog .catalog-category h3 button .category-art {
+      order: 1 !important;
+      width: 100% !important;
+      height: 112px !important;
+      flex: 0 0 112px !important;
+    }
   `;
 
   document.head.appendChild(finalDesignStyle);
