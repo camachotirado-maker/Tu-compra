@@ -87,23 +87,49 @@ async function saveSharedCategory(p,category){
 }
 
 function changeProductCategory(p){
-  const categories=[...new Set(initialCatalog.map(x=>x.category).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
-  const nl=String.fromCharCode(10);
-  const menu=categories.map((c,i)=>(i+1)+'. '+c).join(nl);
-  const answer=prompt('Cambiar categoría de «'+p.name+'»'+nl+nl+menu+nl+nl+'Escribe el número de la nueva categoría:');
-  if(answer===null)return;
-  const index=Number(answer)-1;
-  if(!Number.isInteger(index)||index<0||index>=categories.length){alert('Número de categoría no válido.');return;}
-  const next=categories[index];
-  if(next===p.category)return;
-  try{
-    const overrides=JSON.parse(localStorage.getItem(CATEGORY_OVERRIDE_KEY)||'{}');
-    overrides[categoryProductKey(p)]=next;
-    localStorage.setItem(CATEGORY_OVERRIDE_KEY,JSON.stringify(overrides));
-    p.category=next;
-    render();
-    saveSharedCategory(p,next);
-  }catch(e){alert('No se pudo guardar el cambio en este dispositivo.');}
+  const categories=[...new Set(initialCatalog.map(x=>x.category).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es',{sensitivity:'base'}));
+  const overlay=document.createElement('div');
+  overlay.className='category-move-overlay';
+  overlay.style.cssText='position:fixed;inset:0;z-index:99998;background:rgba(20,35,20,.58);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;';
+  const panel=document.createElement('div');
+  panel.style.cssText='width:100%;max-width:440px;max-height:85vh;overflow:auto;background:#fff;border-radius:18px;padding:20px;box-sizing:border-box;box-shadow:0 12px 40px #0004;color:#243322;';
+  const title=document.createElement('h2');
+  title.textContent='Mover producto';
+  title.style.cssText='margin:0 0 6px;font-size:21px;';
+  const subtitle=document.createElement('p');
+  subtitle.textContent='¿A qué categoría quieres mover «'+p.name+'»?';
+  subtitle.style.cssText='margin:0 0 14px;font-size:15px;';
+  const list=document.createElement('div');
+  list.style.cssText='display:grid;grid-template-columns:1fr;gap:8px;';
+  const close=()=>overlay.remove();
+  categories.forEach(category=>{
+    const option=document.createElement('button');
+    option.type='button';
+    option.textContent=(category===p.category?'✓ ':'')+category;
+    option.disabled=category===p.category;
+    option.style.cssText='width:100%;padding:13px 15px;border:1px solid #cbdcc5;border-radius:11px;background:'+(category===p.category?'#eaf3e7':'#f8fbf7')+';color:#243322;text-align:left;font-size:16px;font-weight:600;cursor:pointer;'+(category===p.category?'opacity:.65;':'');
+    option.onclick=()=>{
+      try{
+        const overrides=JSON.parse(localStorage.getItem(CATEGORY_OVERRIDE_KEY)||'{}');
+        overrides[categoryProductKey(p)]=category;
+        localStorage.setItem(CATEGORY_OVERRIDE_KEY,JSON.stringify(overrides));
+        p.category=category;
+        close();
+        render();
+        saveSharedCategory(p,category);
+      }catch(e){alert('No se pudo guardar el cambio en este dispositivo.');}
+    };
+    list.appendChild(option);
+  });
+  const cancel=document.createElement('button');
+  cancel.type='button';
+  cancel.textContent='Cancelar';
+  cancel.style.cssText='width:100%;margin-top:14px;padding:12px;border:0;border-radius:11px;background:#eee;color:#333;font-size:16px;font-weight:600;cursor:pointer;';
+  cancel.onclick=close;
+  panel.append(title,subtitle,list,cancel);
+  overlay.appendChild(panel);
+  overlay.addEventListener('click',event=>{if(event.target===overlay)close();});
+  document.body.appendChild(overlay);
 }
 
 const RECIPE_STORAGE_KEY='tu-compra-generated-recipes-v2';
