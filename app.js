@@ -214,26 +214,30 @@ categoryNames.forEach(category=>{
       letterHeading.textContent = letter;
       group.appendChild(letterHeading);
     }
-    let b=document.createElement('button');
-    b.dataset.productName=p.name;
-    b.textContent=p.name;
-    b.title=p.category+(p.brand?' · '+p.brand:'');
-    const moveAction=document.createElement('span');
+    const productCard=document.createElement('div');
+    productCard.className='catalog-product-card';
+    productCard.dataset.productName=p.name;
+    const productName=document.createElement('div');
+    productName.className='catalog-product-name';
+    productName.textContent=p.name;
+    productName.title=p.category+(p.brand?' · '+p.brand:'');
+    const actions=document.createElement('div');
+    actions.className='catalog-product-actions';
+    const addAction=document.createElement('button');
+    addAction.type='button';
+    addAction.className='add-product-action';
+    addAction.textContent='＋ Añadir';
+    addAction.setAttribute('aria-label','Añadir '+p.name+' a la lista');
+    addAction.onclick=()=>addItem(p.name,p.shop);
+    const moveAction=document.createElement('button');
+    moveAction.type='button';
     moveAction.className='move-product-action';
     moveAction.textContent='↗ Mover';
     moveAction.setAttribute('aria-label','Mover '+p.name+' a otra categoría');
-    moveAction.style.cssText='display:block;width:100%;box-sizing:border-box;margin:16px auto 4px;padding:11px 14px;border:1px solid #9fbea0;border-radius:10px;background:#eaf3e8;color:#245b32;font-size:14px;font-weight:700;line-height:1.3;text-align:center;cursor:pointer;touch-action:manipulation;';
-    b.appendChild(moveAction);
-    b.onclick=e=>{
-      if(e.target.closest('.move-product-action')){
-        e.preventDefault();
-        e.stopPropagation();
-        changeProductCategory(p);
-        return;
-      }
-      addItem(p.name,p.shop);
-    };
-    group.appendChild(b);
+    moveAction.onclick=()=>changeProductCategory(p);
+    actions.append(addAction,moveAction);
+    productCard.append(productName,actions);
+    group.appendChild(productCard);
   });
   section.appendChild(group);
   $('catalog').appendChild(section);
@@ -694,6 +698,70 @@ document.querySelectorAll('#catalog .catalog-category').forEach(section => {
       font-size: 19 px !important;
     }
 
+
+    /* Tarjeta de producto con acciones separadas y claramente identificadas */
+    #category-product-page .catalog-letter-products > .catalog-product-card {
+      display:flex !important;
+      flex-direction:column !important;
+      justify-content:space-between !important;
+      gap:14px !important;
+      min-width:0 !important;
+      min-height:170px !important;
+      box-sizing:border-box !important;
+      padding:14px !important;
+      border:1px solid #d5e5d0 !important;
+      border-radius:16px !important;
+      background:#fff !important;
+      box-shadow:0 2px 6px #00000012 !important;
+    }
+    #category-product-page .catalog-product-name {
+      display:flex !important;
+      align-items:center !important;
+      justify-content:center !important;
+      min-height:58px !important;
+      color:#111 !important;
+      text-align:center !important;
+      font-size:18px !important;
+      line-height:1.3 !important;
+      font-weight:700 !important;
+      overflow-wrap:anywhere !important;
+    }
+    #category-product-page .catalog-product-actions {
+      display:grid !important;
+      grid-template-columns:1fr 1fr !important;
+      gap:9px !important;
+      width:100% !important;
+    }
+    #category-product-page .catalog-product-actions button {
+      display:flex !important;
+      align-items:center !important;
+      justify-content:center !important;
+      box-sizing:border-box !important;
+      min-width:0 !important;
+      min-height:52px !important;
+      margin:0 !important;
+      padding:9px 5px !important;
+      border-radius:11px !important;
+      font-size:15px !important;
+      line-height:1.2 !important;
+      font-weight:800 !important;
+      white-space:nowrap !important;
+      touch-action:manipulation !important;
+    }
+    #category-product-page .add-product-action {
+      border:1px solid #287a45 !important;
+      background:#287a45 !important;
+      color:#fff !important;
+    }
+    #category-product-page .move-product-action {
+      border:1px solid #9fbea0 !important;
+      background:#eaf3e8 !important;
+      color:#245b32 !important;
+    }
+    @media(max-width:380px) {
+      #category-product-page .catalog-product-actions { grid-template-columns:1fr !important; }
+    }
+
     #category-product-page .category-product-search {
       display: block !important;
       box-sizing: border-box !important;
@@ -720,7 +788,7 @@ document.querySelectorAll('#catalog .catalog-category').forEach(section => {
     }
 
     #category-product-page .catalog-letter-group[hidden],
-    #category-product-page .catalog-letter-products > button[hidden] {
+    #category-product-page .catalog-letter-products > .catalog-product-card[hidden] {
       display: none !important;
     }
 
@@ -811,13 +879,13 @@ document.querySelectorAll('#catalog .catalog-category').forEach(section => {
 
         // Agrupar los productos en bloques independientes por inicial.
         // Así las letras no dependen de la cuadrícula general de productos.
-        const productButtons = Array.from(currentProducts.querySelectorAll(':scope > button'));
+        const productButtons = Array.from(currentProducts.querySelectorAll(':scope > .catalog-product-card'));
         currentProducts.innerHTML = '';
         currentProducts.classList.add('catalog-letter-list');
         let previousLetter = '';
         let letterProducts = null;
         productButtons.forEach(productButton => {
-          const productName = (productButton.dataset.productName || productButton.textContent.replace('↗ Mover','')).trim();
+          const productName = (productButton.dataset.productName || productButton.textContent).trim();
           const letter = Array.from(productName)[0]?.toLocaleUpperCase('es') || '#';
           if (letter !== previousLetter) {
             previousLetter = letter;
@@ -870,10 +938,10 @@ document.querySelectorAll('#catalog .catalog-category').forEach(section => {
           const query = normalizeSearch(categorySearch.value);
           let visibleCount = 0;
           currentProducts.querySelectorAll('.catalog-letter-group').forEach(letterGroup => {
-            const buttons = Array.from(letterGroup.querySelectorAll('.catalog-letter-products > button'));
+            const buttons = Array.from(letterGroup.querySelectorAll('.catalog-letter-products > .catalog-product-card'));
             let groupCount = 0;
             buttons.forEach(productButton => {
-              const matches = !query || normalizeSearch(productButton.dataset.productName || productButton.textContent.replace('↗ Mover','')).includes(query);
+              const matches = !query || normalizeSearch(productButton.dataset.productName || productButton.textContent).includes(query);
               productButton.hidden = !matches;
               if (matches) { visibleCount++; groupCount++; }
             });
