@@ -1,5 +1,5 @@
-const CACHE='tu-compra-v85';
-const FILES=['./','./index.html','./styles.css?v=36','./app.js?v=68','./manifest.webmanifest','./icon.svg'];
+const CACHE='tu-compra-v86';
+const FILES=['./','./index.html','./styles.css?v=36','./app.js?v=69','./manifest.webmanifest','./icon.svg'];
 
 self.addEventListener('install', event => {
   event.waitUntil(
