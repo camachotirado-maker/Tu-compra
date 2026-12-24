@@ -537,10 +537,29 @@ document.querySelectorAll('#catalog .catalog-category').forEach(section => {
       color: #111 !important;
     }
 
+    /* Categorías de supermercados en una sola columna, formato rectangular */
     #catalog {
       display: grid !important;
-      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-      gap: 12px !important;
+      grid-template-columns: minmax(0, 1fr) !important;
+      gap: 10px !important;
+    }
+    #catalog .catalog-category h3 button {
+      min-height: 104px !important;
+      flex-direction: row !important;
+      justify-content: flex-start !important;
+      text-align: left !important;
+      gap: 14px !important;
+      padding: 10px 12px !important;
+    }
+    #catalog .category-art {
+      width: 118px !important;
+      height: 82px !important;
+      flex: 0 0 118px !important;
+      border-radius: 10px !important;
+    }
+    #catalog .catalog-category h3 button > span:nth-child(2) {
+      flex: 1 !important;
+      text-align: left !important;
     }
 
     #catalog .catalog-category {
