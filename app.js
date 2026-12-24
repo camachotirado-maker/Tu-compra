@@ -215,30 +215,24 @@ categoryNames.forEach(category=>{
       group.appendChild(letterHeading);
     }
     let b=document.createElement('button');
+    b.dataset.productName=p.name;
     b.textContent=p.name;
     b.title=p.category+(p.brand?' · '+p.brand:'');
-    let holdTimer=null;
-    let held=false;
-    const stopHold=()=>{if(holdTimer){clearTimeout(holdTimer);holdTimer=null;}};
-    const startProductHold=()=>{
-      held=false;
-      stopHold();
-      holdTimer=setTimeout(()=>{
-        holdTimer=null;
-        held=true;
+    const moveAction=document.createElement('span');
+    moveAction.className='move-product-action';
+    moveAction.textContent='↗ Mover';
+    moveAction.setAttribute('aria-label','Mover '+p.name+' a otra categoría');
+    moveAction.style.cssText='display:block;width:max-content;max-width:100%;margin:7px auto 0;padding:5px 12px;border-radius:8px;background:#e5f0e2;color:#245b32;font-size:13px;font-weight:700;line-height:1.2;cursor:pointer;touch-action:manipulation;';
+    b.appendChild(moveAction);
+    b.onclick=e=>{
+      if(e.target.closest('.move-product-action')){
+        e.preventDefault();
+        e.stopPropagation();
         changeProductCategory(p);
-      },300);
+        return;
+      }
+      addItem(p.name,p.shop);
     };
-    b.addEventListener('pointerdown',startProductHold);
-    // Respaldo táctil para móviles Android que no mantienen el evento pointer.
-    b.addEventListener('touchstart',startProductHold,{passive:true});
-    ['pointerup','pointercancel','touchend','touchcancel'].forEach(eventName=>b.addEventListener(eventName,stopHold));
-    b.addEventListener('contextmenu',e=>{
-      e.preventDefault();
-      stopHold();
-      if(!held){held=true;changeProductCategory(p);}
-    });
-    b.onclick=()=>{if(held){held=false;return;}addItem(p.name,p.shop);};
     group.appendChild(b);
   });
   section.appendChild(group);
@@ -823,7 +817,7 @@ document.querySelectorAll('#catalog .catalog-category').forEach(section => {
         let previousLetter = '';
         let letterProducts = null;
         productButtons.forEach(productButton => {
-          const productName = productButton.textContent.trim();
+          const productName = (productButton.dataset.productName || productButton.textContent.replace('↗ Mover','')).trim();
           const letter = Array.from(productName)[0]?.toLocaleUpperCase('es') || '#';
           if (letter !== previousLetter) {
             previousLetter = letter;
@@ -879,7 +873,7 @@ document.querySelectorAll('#catalog .catalog-category').forEach(section => {
             const buttons = Array.from(letterGroup.querySelectorAll('.catalog-letter-products > button'));
             let groupCount = 0;
             buttons.forEach(productButton => {
-              const matches = !query || normalizeSearch(productButton.textContent).includes(query);
+              const matches = !query || normalizeSearch(productButton.dataset.productName || productButton.textContent.replace('↗ Mover','')).includes(query);
               productButton.hidden = !matches;
               if (matches) { visibleCount++; groupCount++; }
             });
